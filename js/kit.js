@@ -122,7 +122,7 @@
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(data)
       }).then(function (r) { return r.json(); }).then(function (res) {
-        if (res.success === "true" || res.success === true) { ac(); indirmeyiGoster(slug); }
+        if (res.success === "true" || res.success === true) { ac(); if (window.uphbOlay) window.uphbOlay("kit_formu", { kit: slug }); indirmeyiGoster(slug); }
         else { throw new Error("formsubmit"); }
       }).catch(function () {
         status.className = "form-status err";

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eğitimler: Mesleğinin AI Agent Ekibini Kur | UP-HB Academy</title>
+<meta name="description" content="Film, pazarlama, akademi, hibe, hukuk, finans, trader ve yazar ekipleri: mesleğin için hazır AI Agent ekibini Hilal Baktaş ile birebir kur.">
+<link rel="canonical" href="https://uphbacademy.com.tr/egitimler.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UP-HB Academy">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Eğitimler: Mesleğinin AI Agent Ekibini Kur">
+<meta property="og:description" content="Film, pazarlama, akademi, hibe, hukuk, finans, trader ve yazar ekipleri: mesleğin için hazır AI Agent ekibini Hilal Baktaş ile birebir kur.">
+<meta property="og:url" content="https://uphbacademy.com.tr/egitimler.html">
+<meta property="og:image" content="https://uphbacademy.com.tr/egitimler/medya/pazarlama.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&family=Tektur:wght@500;700&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v58">
+<link rel="stylesheet" href="/css/egitimler.css?v8">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+</head>
+<body class="page-egitim eg-acik">
+<canvas id="egZemin" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <a href="/"><img src="/assets/logo-beyaz.png" alt="UP-HB Academy"></a>
+  <nav class="nav-pill">
+    <a href="/" title="Hikâye" class="nav-link"><span class="nl-orb" style="--orb:#e8b45a"><img src="/assets/thumb-agora.jpg" alt=""></span><span>Hikâye</span></a>
+    <!--eg-menu--><div class="nav-drop nav-drop-eg">
+      <button type="button" class="nav-link nav-drop-btn" title="Eğitimler" aria-haspopup="true" aria-expanded="false"><span class="nl-orb" style="--orb:#df66bf"><img src="/assets/thumb-amfi.jpg" alt=""></span><span>Eğitimler</span><i class="nd-ok" aria-hidden="true"></i></button>
+      <div class="nav-drop-menu">
+        <a href="/egitimler.html" class="nd-item"><img style="--orb:#df66bf" src="/assets/thumb-amfi.jpg" alt="" loading="lazy"><span><b>Tüm eğitimler</b><small>Mesleğini seç, ekibini kur</small></span></a>
+        <a href="/egitimler/sirket-ai-ekibi.html" class="nd-item"><img style="--orb:#00fff4" src="/egitimler/medya/menu/sirket.webp" alt="" loading="lazy"><span><b>Şirket AI Ekibi</b><small>Genel Müdür ve 9 departman</small></span></a>
+        <a href="/egitimler/film-ve-animasyon-ai-ekibi.html" class="nd-item"><img style="--orb:#ff3fa4" src="/egitimler/medya/menu/film-animasyon.webp" alt="" loading="lazy"><span><b>Film ve Animasyon</b><small>Kendi stüdyonu kur</small></span></a>
+        <a href="/egitimler/pazarlama-ai-ekibi.html" class="nd-item"><img style="--orb:#e8b45a" src="/egitimler/medya/menu/pazarlama.webp" alt="" loading="lazy"><span><b>Pazarlama</b><small>Kendi pazarlama departmanın</small></span></a>
+        <a href="/egitimler/akademisyen-ai-ekibi.html" class="nd-item"><img style="--orb:#5b82ff" src="/egitimler/medya/menu/akademisyen.webp" alt="" loading="lazy"><span><b>Akademisyen</b><small>Akademik yazım ekibin</small></span></a>
+        <a href="https://www.ab-etkinlik.com/ab-proje-yazma-egitimi" class="nd-item"><img style="--orb:#e8b45a" src="/egitimler/medya/menu/hibe.webp" alt="" loading="lazy"><span><b>Hibe Proje Yazarı</b><small>AB Etkinlik sitesinde</small></span></a>
+        <a href="/egitimler/hukuk-ai-ekibi.html" class="nd-item"><img style="--orb:#c08a55" src="/egitimler/medya/menu/hukuk.webp" alt="" loading="lazy"><span><b>Hukuk</b><small>Büronun dijital ekibi</small></span></a>
+        <a href="/egitimler/finans-ai-ekibi.html" class="nd-item"><img style="--orb:#00fff4" src="/egitimler/medya/menu/finans.webp" alt="" loading="lazy"><span><b>Finans</b><small>Gelir-giderini düzene sok</small></span></a>
+        <a href="/egitimler/trader-ai-ekibi.html" class="nd-item"><img style="--orb:#8f7bff" src="/egitimler/medya/menu/trader.webp" alt="" loading="lazy"><span><b>Trader</b><small>Analiz ve risk ekibin</small></span></a>
+        <a href="/egitimler/yazar-ai-ekibi.html" class="nd-item"><img style="--orb:#df66bf" src="/egitimler/medya/menu/yazar.webp" alt="" loading="lazy"><span><b>Yazar</b><small>Kendi yayın ekibin</small></span></a>
+      </div></div><!--/eg-menu-->
+    <a href="/gun1.html" title="Üretken YZ" class="nav-link"><span class="nl-orb" style="--orb:#df66bf"><img src="/assets/thumb-anka.jpg" alt=""></span><span>Üretken YZ</span></a>
+    <a href="/gun2.html" title="AI Agents" class="nav-link"><span class="nl-orb" style="--orb:#00fff4"><img src="/assets/thumb-agent.jpg" alt=""></span><span>AI Agents</span></a>
+    <a href="/platform.html" title="UP-HB Üretken HUB" class="nav-link"><span class="nl-orb" style="--orb:#ff2fa0"><img src="/assets/thumb-platform.jpg" alt=""></span><span>UP-HB Üretken HUB</span></a>
+    <div class="nav-drop">
+      <button type="button" class="nav-link nav-drop-btn" title="YZ Film &amp; Animasyon Projeleri" aria-haspopup="true" aria-expanded="false"><span class="nl-orb" style="--orb:#e8b45a"><img src="/yz-film/medya/thumb-yz-film.jpg" alt=""></span><span>YZ Film &amp; Animasyon Projeleri</span><i class="nd-ok" aria-hidden="true"></i></button>
+      <div class="nav-drop-menu">
+        <a href="/kitler.html" class="nd-item"><img style="--orb:#e8b45a" src="/kitler/medya/thumb-kitler.jpg" alt=""><span><b>Tabloların İçine</b><small>Başyapıtlarda yolculuk · ücretsiz kitler</small></span></a>
+        <a href="/muzigin-icine.html" class="nd-item"><img style="--orb:#5b82ff" src="/muzigin-icine/medya/thumb-muzik.jpg" alt=""><span><b>Müziğin İçine</b><small>Müzik tarihi belgesel serisi</small></span></a>
+        <a href="/tarihte-o-an.html" class="nd-item"><img style="--orb:#e0483c" src="/yz-film/medya/thumb-tarihte-o-an.jpg" alt=""><span><b>Tarihte O An</b><small>Tarihin anlarına şahit olmak</small></span></a>
+        <a href="/sifirdan-bire.html" class="nd-item"><img style="--orb:#ff3fa4" src="/yz-film/medya/thumb-sifirdan-bire.jpg" alt=""><span><b>Sıfırdan Bire: Yapay Zekâ</b><small>Yapay zekâyı öğreten anime dizisi</small></span></a>
+        <a href="/sofinin-soru-isigi.html" class="nd-item"><img style="--orb:#e39a2d" src="/yz-film/medya/thumb-sofinin-soru-isigi.jpg" alt=""><span><b>Sofi'nin Soru Işığı</b><small>Çocuklar için felsefe</small></span></a>
+        <a href="/hildenin-yolculugu.html" class="nd-item"><img style="--orb:#3fae9b" src="/yz-film/medya/thumb-hildenin-yolculugu.jpg" alt=""><span><b>Hilde'nin Yolculuğu</b><small>Güzel Bir Gün · dikey dizi</small></span></a>
+        <a href="/yazarin-masasi.html" class="nd-item"><img style="--orb:#8f7bff" src="/yz-film/medya/thumb-yazarin-masasi.jpg" alt=""><span><b>Yazarın Masası</b><small>Yazarını ziyarete gelen kahramanlar</small></span></a>
+        <a href="/mitoloji-evreni.html" class="nd-item"><img style="--orb:#c9692f" src="/yz-film/medya/thumb-mitoloji-evreni.jpg" alt=""><span><b>Mitoloji Evreni</b><small>Dünya mitolojileri animasyonu</small></span></a>
+        <a href="/evvel-zaman.html" class="nd-item"><img style="--orb:#2f8a5c" src="/yz-film/medya/thumb-evvel-zaman.jpg" alt=""><span><b>Evvel Zaman</b><small>Klasik masallar · az söz, güçlü anlar</small></span></a>
+        <a href="/another-room-istanbul.html" class="nd-item"><img style="--orb:#c08a55" src="/yz-film/medya/thumb-another-room-istanbul.png" alt=""><span><b>Another Room İstanbul</b><small>Yan odadan gelen eski şarkılar</small></span></a>
+      </div>
+    </div>
+    <a href="/felsefemina.html" title="FelseFemina" class="nav-link"><span class="nl-orb" style="--orb:#e5b7d2"><img src="/felsefemina/medya/ikon-felsefemina.jpg" alt=""></span><span>FelseFemina</span></a>
+  </nav>
+<button class="nav-burger" id="navBurger" aria-label="Menü"><span></span><span></span><span></span></button>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <nav>
+    <a href="/" class="mm-link"><img class="mm-orb" style="--orb:#e8b45a" src="/assets/thumb-agora.jpg" alt="">Hikâye</a>
+    <!--eg-mob--><button type="button" class="mm-link mm-egitim mm-drop-btn" aria-expanded="false"><img class="mm-orb" style="--orb:#df66bf" src="/assets/thumb-amfi.jpg" alt="">Eğitimler<i class="nd-ok" aria-hidden="true"></i></button>
+    <div class="mm-sub">
+      <a href="/egitimler.html" class="mm-sublink"><img style="--orb:#df66bf" src="/assets/thumb-amfi.jpg" alt="" loading="lazy">Tüm eğitimler</a>
+      <a href="/egitimler/sirket-ai-ekibi.html" class="mm-sublink"><img style="--orb:#00fff4" src="/egitimler/medya/menu/sirket.webp" alt="" loading="lazy">Şirket AI Ekibi</a>
+      <a href="/egitimler/film-ve-animasyon-ai-ekibi.html" class="mm-sublink"><img style="--orb:#ff3fa4" src="/egitimler/medya/menu/film-animasyon.webp" alt="" loading="lazy">Film ve Animasyon</a>
+      <a href="/egitimler/pazarlama-ai-ekibi.html" class="mm-sublink"><img style="--orb:#e8b45a" src="/egitimler/medya/menu/pazarlama.webp" alt="" loading="lazy">Pazarlama</a>
+      <a href="/egitimler/akademisyen-ai-ekibi.html" class="mm-sublink"><img style="--orb:#5b82ff" src="/egitimler/medya/menu/akademisyen.webp" alt="" loading="lazy">Akademisyen</a>
+      <a href="https://www.ab-etkinlik.com/ab-proje-yazma-egitimi" class="mm-sublink"><img style="--orb:#e8b45a" src="/egitimler/medya/menu/hibe.webp" alt="" loading="lazy">Hibe Proje Yazarı</a>
+      <a href="/egitimler/hukuk-ai-ekibi.html" class="mm-sublink"><img style="--orb:#c08a55" src="/egitimler/medya/menu/hukuk.webp" alt="" loading="lazy">Hukuk</a>
+      <a href="/egitimler/finans-ai-ekibi.html" class="mm-sublink"><img style="--orb:#00fff4" src="/egitimler/medya/menu/finans.webp" alt="" loading="lazy">Finans</a>
+      <a href="/egitimler/trader-ai-ekibi.html" class="mm-sublink"><img style="--orb:#8f7bff" src="/egitimler/medya/menu/trader.webp" alt="" loading="lazy">Trader</a>
+      <a href="/egitimler/yazar-ai-ekibi.html" class="mm-sublink"><img style="--orb:#df66bf" src="/egitimler/medya/menu/yazar.webp" alt="" loading="lazy">Yazar</a>
+    </div><!--/eg-mob-->
+    <a href="/gun1.html" class="mm-link"><img class="mm-orb" style="--orb:#df66bf" src="/assets/thumb-anka.jpg" alt="">Üretken YZ</a>
+    <a href="/gun2.html" class="mm-link"><img class="mm-orb" style="--orb:#00fff4" src="/assets/thumb-agent.jpg" alt="">AI Agents</a>
+    <a href="/platform.html" class="mm-link"><img class="mm-orb" style="--orb:#ff2fa0" src="/assets/thumb-platform.jpg" alt="">UP-HB Üretken HUB</a>
+    <button type="button" class="mm-link mm-drop-btn" id="mmDropBtn" aria-expanded="false"><img class="mm-orb" style="--orb:#e8b45a" src="/yz-film/medya/thumb-yz-film.jpg" alt="">YZ Film &amp; Animasyon Projeleri<i class="nd-ok" aria-hidden="true"></i></button>
+    <div class="mm-sub" id="mmSub">
+      <a href="/kitler.html" class="mm-sublink"><img style="--orb:#e8b45a" src="/kitler/medya/thumb-kitler.jpg" alt="">Tabloların İçine</a>
+      <a href="/muzigin-icine.html" class="mm-sublink"><img style="--orb:#5b82ff" src="/muzigin-icine/medya/thumb-muzik.jpg" alt="">Müziğin İçine</a>
+      <a href="/tarihte-o-an.html" class="mm-sublink"><img style="--orb:#e0483c" src="/yz-film/medya/thumb-tarihte-o-an.jpg" alt="">Tarihte O An</a>
+      <a href="/sifirdan-bire.html" class="mm-sublink"><img style="--orb:#ff3fa4" src="/yz-film/medya/thumb-sifirdan-bire.jpg" alt="">Sıfırdan Bire: Yapay Zekâ</a>
+      <a href="/sofinin-soru-isigi.html" class="mm-sublink"><img style="--orb:#e39a2d" src="/yz-film/medya/thumb-sofinin-soru-isigi.jpg" alt="">Sofi'nin Soru Işığı</a>
+      <a href="/hildenin-yolculugu.html" class="mm-sublink"><img style="--orb:#3fae9b" src="/yz-film/medya/thumb-hildenin-yolculugu.jpg" alt="">Hilde'nin Yolculuğu</a>
+      <a href="/yazarin-masasi.html" class="mm-sublink"><img style="--orb:#8f7bff" src="/yz-film/medya/thumb-yazarin-masasi.jpg" alt="">Yazarın Masası</a>
+      <a href="/mitoloji-evreni.html" class="mm-sublink"><img style="--orb:#c9692f" src="/yz-film/medya/thumb-mitoloji-evreni.jpg" alt="">Mitoloji Evreni</a>
+      <a href="/evvel-zaman.html" class="mm-sublink"><img style="--orb:#2f8a5c" src="/yz-film/medya/thumb-evvel-zaman.jpg" alt="">Evvel Zaman</a>
+      <a href="/another-room-istanbul.html" class="mm-sublink"><img style="--orb:#c08a55" src="/yz-film/medya/thumb-another-room-istanbul.png" alt="">Another Room İstanbul</a>
+    </div>
+    <a href="/felsefemina.html" class="mm-link"><img class="mm-orb" style="--orb:#e5b7d2" src="/felsefemina/medya/ikon-felsefemina.jpg" alt="">FelseFemina</a>
+  </nav>
+</div>
+
+<main class="eg">
+
+  <section class="eg-hero">
+    <img class="eg-hero-g" src="/egitimler/medya/hero.webp" alt="" width="2000" height="1121" fetchpriority="high">
+    <div class="eg-hero-y">
+      <h1>Mesleğini seç, dijital ekibini kur</h1>
+      <a class="eg-btn" href="#ekipler">Eğitimleri gör</a>
+    </div>
+  </section>
+
+  <section class="eg-kap" id="ekipler">
+    <h2>Sekiz meslek, sekiz hazır ekip</h2>
+    <p class="eg-giris">Her ekipte bir koordinatör ve uzmanları var. Hilal Baktaş ile birebir kuruyorsun; ekip üretiyor, son kararı sen veriyorsun.</p>
+    <div class="eg-liste">
+    <a class="eg-kart" href="/egitimler/film-ve-animasyon-ai-ekibi.html">
+      <span class="eg-afis"><img src="/egitimler/medya/film-animasyon.webp" alt="Film ve Animasyon AI Ekibi" width="900" height="675" loading="lazy"></span>
+      <h3>Film ve Animasyon</h3>
+      <p>Yapay zekâyla kısa film ve animasyon üreten kendi stüdyonu kur.</p>
+      <b>14 agent</b>
+    </a>
+    <a class="eg-kart" href="/egitimler/pazarlama-ai-ekibi.html">
+      <span class="eg-afis"><img src="/egitimler/medya/pazarlama.webp" alt="Pazarlama AI Ekibi" width="900" height="675" loading="lazy"></span>
+      <h3>Pazarlama</h3>
+      <p>İçerik takviminden satış takibine kendi pazarlama departmanını kur.</p>
+      <b>6 agent</b>
+    </a>
+    <a class="eg-kart" href="/egitimler/akademisyen-ai-ekibi.html">
+      <span class="eg-afis"><img src="/egitimler/medya/akademisyen.webp" alt="Akademisyen AI Ekibi" width="900" height="675" loading="lazy"></span>
+      <h3>Akademisyen</h3>
+      <p>Literatürden hakem yanıtına, her atıfı doğrulayan akademik ekibini kur.</p>
+      <b>5 agent</b>
+    </a>
+    <a class="eg-kart" href="https://www.ab-etkinlik.com/ab-proje-yazma-egitimi" target="_blank" rel="noopener">
+      <span class="eg-afis"><img src="/egitimler/medya/hibe.webp" alt="Hibe Proje Yazarı AI Ekibi" width="900" height="675" loading="lazy"></span>
+      <h3>Hibe Proje Yazarı</h3>
+      <p>Sorun analizinden jüri sunumuna, PCM mantığıyla çalışan başvuru ekibini kur.</p>
+      <b>AB Etkinlik sitesinde</b>
+    </a>
+    <a class="eg-kart" href="/egitimler/hukuk-ai-ekibi.html">
+      <span class="eg-afis"><img src="/egitimler/medya/hukuk.webp" alt="Hukuk AI Ekibi" width="900" height="675" loading="lazy"></span>
+      <h3>Hukuk</h3>
+      <p>Dilekçeden içtihat kontrolüne, müvekkil sırrını koruyan büro ekibini kur.</p>
+      <b>5 agent</b>
+    </a>
+    <a class="eg-kart" href="/egitimler/finans-ai-ekibi.html">
+      <span class="eg-afis"><img src="/egitimler/medya/finans.webp" alt="Finans AI Ekibi" width="900" height="675" loading="lazy"></span>
+      <h3>Finans</h3>
+      <p>Bütçeden portföy raporuna, verisi kendi bilgisayarında kalan ekibini kur.</p>
+      <b>6 agent</b>
+    </a>
+    <a class="eg-kart" href="/egitimler/trader-ai-ekibi.html">
+      <span class="eg-afis"><img src="/egitimler/medya/trader.webp" alt="Trader AI Ekibi" width="900" height="675" loading="lazy"></span>
+      <h3>Trader</h3>
+      <p>Sabah raporundan risk kontrolüne, senin kurallarınla çalışan analiz ekibini kur.</p>
+      <b>6 agent</b>
+    </a>
+    <a class="eg-kart" href="/egitimler/yazar-ai-ekibi.html">
+      <span class="eg-afis"><img src="/egitimler/medya/yazar.webp" alt="Yazar AI Ekibi" width="900" height="675" loading="lazy"></span>
+      <h3>Yazar</h3>
+      <p>Kitaptan blog yazısına, önce senin sesini öğrenen yayın ekibini kur.</p>
+      <b>6 agent</b>
+    </a>
+    </div>
+  </section>
+
+  <section class="eg-sirket"><div class="eg-kap eg-iki">
+    <div><h2>Şirketin için: bütün departmanlar tek kurulumda</h2>
+    <p>Ayrı ayrı ekip kurmak yerine bir Genel Müdür’e bağlı 9 departman ve 37 uzman. İhtiyacın olan departmanları açarsın, kalanı sonra tek cümleyle eklenir.</p>
+    <p class="eg-dugmeler"><a class="eg-btn" href="/egitimler/sirket-ai-ekibi.html">Şirket AI Ekibini incele</a><a class="eg-btn ikinci" href="https://wa.me/905324363068?text=Merhaba%2C%20kurumsal%20e%C4%9Fitim%20ve%20%C5%9Eirket%20AI%20Ekibi%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">Kurumsal eğitim için yaz</a></p></div>
+    <svg class="ed-yildiz" viewBox="0 0 460 330" role="img" aria-label="Genel Müdür ve 9 birim"><path class="yl" d="M230 168L230 56" stroke="#00fff4"/><path class="yk" style="animation-delay:-0.0s" pathLength="100" d="M230 168L230 56" stroke="#00fff4"/><circle cx="230" cy="56" r="15" fill="#00fff4" opacity=".16"/><circle cx="230" cy="56" r="6" fill="#00fff4"/><text x="230" y="34">Pazarlama</text><path class="yl" d="M230 168L325 82" stroke="#ec6dbb"/><path class="yk" style="animation-delay:-0.7s" pathLength="100" d="M230 168L325 82" stroke="#ec6dbb"/><circle cx="325" cy="82" r="15" fill="#ec6dbb" opacity=".16"/><circle cx="325" cy="82" r="6" fill="#ec6dbb"/><text x="325" y="60">Tasarım</text><path class="yl" d="M230 168L376 149" stroke="#6f8bff"/><path class="yk" style="animation-delay:-1.4s" pathLength="100" d="M230 168L376 149" stroke="#6f8bff"/><circle cx="376" cy="149" r="15" fill="#6f8bff" opacity=".16"/><circle cx="376" cy="149" r="6" fill="#6f8bff"/><text x="376" y="182">Film ve Animasyon</text><path class="yl" d="M230 168L358 224" stroke="#ffa800"/><path class="yk" style="animation-delay:-2.1s" pathLength="100" d="M230 168L358 224" stroke="#ffa800"/><circle cx="358" cy="224" r="15" fill="#ffa800" opacity=".16"/><circle cx="358" cy="224" r="6" fill="#ffa800"/><text x="358" y="257">Finans</text><path class="yl" d="M230 168L281 273" stroke="#00fff4"/><path class="yk" style="animation-delay:-2.8s" pathLength="100" d="M230 168L281 273" stroke="#00fff4"/><circle cx="281" cy="273" r="15" fill="#00fff4" opacity=".16"/><circle cx="281" cy="273" r="6" fill="#00fff4"/><text x="281" y="306">Hukuk</text><path class="yl" d="M230 168L179 273" stroke="#ec6dbb"/><path class="yk" style="animation-delay:-3.5s" pathLength="100" d="M230 168L179 273" stroke="#ec6dbb"/><circle cx="179" cy="273" r="15" fill="#ec6dbb" opacity=".16"/><circle cx="179" cy="273" r="6" fill="#ec6dbb"/><text x="179" y="306">Teknoloji</text><path class="yl" d="M230 168L102 224" stroke="#6f8bff"/><path class="yk" style="animation-delay:-4.2s" pathLength="100" d="M230 168L102 224" stroke="#6f8bff"/><circle cx="102" cy="224" r="15" fill="#6f8bff" opacity=".16"/><circle cx="102" cy="224" r="6" fill="#6f8bff"/><text x="102" y="257">Müşteri Hizmetleri</text><path class="yl" d="M230 168L84 149" stroke="#ffa800"/><path class="yk" style="animation-delay:-4.9s" pathLength="100" d="M230 168L84 149" stroke="#ffa800"/><circle cx="84" cy="149" r="15" fill="#ffa800" opacity=".16"/><circle cx="84" cy="149" r="6" fill="#ffa800"/><text x="84" y="182">Hibe Proje</text><path class="yl" d="M230 168L135 82" stroke="#00fff4"/><path class="yk" style="animation-delay:-5.6s" pathLength="100" d="M230 168L135 82" stroke="#00fff4"/><circle cx="135" cy="82" r="15" fill="#00fff4" opacity=".16"/><circle cx="135" cy="82" r="6" fill="#00fff4"/><text x="135" y="60">Yazarlık</text><circle class="yh" cx="230" cy="168" r="34"/><circle cx="230" cy="168" r="12" fill="#fff"/><text class="ym" x="230" y="222">Genel Müdür</text></svg>
+  </div></section>
+
+  <section class="eg-manifesto"><div class="eg-kap">
+    <h2>Analog kalbimizle hissederiz. Dijital aklımızla büyütürüz.</h2>
+    <p>Teknolojiyi sadece bir araç olarak görmeyiz, çünkü gerçek yaratıcılık insandan doğar. Yapay zekâdan ilham alırız ama kararları kendi bakışımızla veririz. Teknolojiyi kullanırız, hikâyemizi biz yazarız.</p>
+  </div></section>
+
+  <section class="eg-kap eg-iki">
+    <div><h2>Meslek ekiplerinde süre ve ücret</h2>
+    <dl class="eg-kosul">
+      <div><dt>Süre</dt><dd>4 hafta, haftada 1 ders, her ders 2,5 saat</dd></div>
+      <div><dt>Hediye</dt><dd>2 ek ders</dd></div>
+      <div><dt>Ücret</dt><dd>25.000 TL + KDV</dd></div>
+      <div><dt>Ödeme</dt><dd>5.000 TL ön ödemeyle kayıt, kalanı eğitim bitene kadar</dd></div>
+    </dl><p>Hibe Proje Yazarı eğitiminin programı ve ücreti <a href="https://www.ab-etkinlik.com/ab-proje-yazma-egitimi" target="_blank" rel="noopener">AB Etkinlik sitesinde</a>.</p></div>
+    <div><h2>Merak ettiklerin</h2>
+    <div class="eg-sss"><details><summary>Kod bilmem gerekiyor mu?</summary><p>Hayır. Ekibi kurarken her adımı birlikte yapıyoruz; ekiple Türkçe konuşarak çalışırsın.</p></details><details><summary>Eğitim nasıl yapılıyor?</summary><p>Hilal Baktaş ile birebir, çevrimiçi. Ekip senin bilgisayarına kurulur ve eğitimin sonunda kendi işinle çalışır hâlde olur.</p></details><details><summary>Ekip benim yerime karar verir mi?</summary><p>Hayır. Ekip taslak hazırlar, kontrol eder, önerir; her kritik aşamada onay ve son karar sende.</p></details><details><summary>Dosyalarım nerede duruyor?</summary><p>Ekip ve ürettiği her şey kendi bilgisayarındaki klasörlerde durur; düzenli ve numaralı bir yapıda.</p></details></div></div>
+  </section>
+
+
+</main>
+
+<footer>
+  <img src="/assets/logo-beyaz.png" alt="UP-HB Academy">
+  <p class="sub" style="margin:0 auto 6px;">"Analog Kalp, Dijital Zekâ."</p>
+  <p class="fine">© 2026 UP-HB Academy · uphbacademy.com.tr · <a href="/gizlilik.html" style="color:inherit;">Gizlilik Politikası</a> · <a href="/gizlilik.html#cerezler" data-cerez-tercih style="color:inherit;">Çerez tercihleri</a> · <a href="/gizlilik.html#yasal" data-yasal style="color:inherit;">Yasal metinler</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="/js/main.js?v37"></script>
+<script src="/js/olcum.js?v1"></script>
+<script src="/js/egitim-zemin.js?v8"></script>
+</body>
+</html>

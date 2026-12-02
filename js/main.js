@@ -30,7 +30,7 @@
     if (!on) return;
     a.classList.add("active");
     var d = a.closest(".nav-drop"); if (d) d.querySelector(".nav-drop-btn").classList.add("active");
-    var m = document.getElementById("mmDropBtn"); if (m && a.classList.contains("mm-sublink")) m.classList.add("active");
+    var u = a.closest(".mm-sub"); if (u && u.previousElementSibling) u.previousElementSibling.classList.add("active");
   });
   document.querySelectorAll(".nav-drop").forEach(function (d) {
     var b = d.querySelector(".nav-drop-btn");
@@ -42,9 +42,11 @@
   document.addEventListener("click", function () {
     document.querySelectorAll(".nav-drop.open").forEach(function (d) { d.classList.remove("open"); d.querySelector(".nav-drop-btn").setAttribute("aria-expanded", "false"); });
   });
-  var mmb = document.getElementById("mmDropBtn"), mms = document.getElementById("mmSub");
-  if (mmb && mms) mmb.addEventListener("click", function () {
-    var o = mms.classList.toggle("open"); mmb.classList.toggle("open", o); mmb.setAttribute("aria-expanded", o ? "true" : "false");
+  document.querySelectorAll(".mm-drop-btn").forEach(function (mmb) {
+    var mms = mmb.nextElementSibling; if (!mms) return;
+    mmb.addEventListener("click", function () {
+      var o = mms.classList.toggle("open"); mmb.classList.toggle("open", o); mmb.setAttribute("aria-expanded", o ? "true" : "false");
+    });
   });
 
   /* ── Video 3D derinlik sahnesi ──
@@ -436,6 +438,7 @@
       }).then(function (r) { return r.json(); }).then(function (res) {
         if (res.success === "true" || res.success === true) {
           form.reset();
+          if (window.uphbOlay) window.uphbOlay("generate_lead", { form: "on_basvuru" });
           // kapı açılır, ışık süzülür
           var door = document.getElementById("formDoor");
           if (door) {

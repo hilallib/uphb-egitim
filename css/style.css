@@ -1996,7 +1996,7 @@ body.holo-hover { cursor: pointer; }
   .nav-pill { gap: 2px; }
   .nav-link { white-space: nowrap; letter-spacing: .08em; font-size: 10.5px; gap: 7px; padding: 5px 12px 5px 6px; }
 }
-@media (min-width: 861px) and (max-width: 1160px) {
+@media (min-width: 861px) and (max-width: 1260px) {
   .nav-link:not(.active) > span:last-child { display: none; }
   .nav-link:not(.active) { padding: 5px; }
 }
@@ -2036,3 +2036,6 @@ body.holo-hover { cursor: pointer; }
 .mm-drop-btn { white-space: nowrap; font-size: 21px; gap: 10px; }
 .mm-drop-btn .mm-orb { width: 32px; height: 32px; }
 @media (max-width: 360px) { .mm-drop-btn { font-size: 18px; } }
+
+/* Eğitimler açılır menüsü (02.12.2026): iki sütun; telefonda film listesiyle aynı */
+@media (min-width: 861px) { .nav-drop-eg .nav-drop-menu { min-width: 560px; display: grid; grid-template-columns: 1fr 1fr; } }
