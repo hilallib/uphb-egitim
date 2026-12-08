@@ -30,5 +30,7 @@ window.KITLER = [
   { no: 18, slug: "cocuklarini-yiyen-saturn", ad: "Çocuklarını Yiyen Satürn", ressam: "Francisco Goya", yil: "1820–1823", kit: "yakinda", sayfa: null,
     pdf: null, kare: null, youtube: "YSiE1KzIxxc" },
   { no: 19, slug: "maratnin-olumu", ad: "Marat'nın Ölümü", ressam: "Jacques-Louis David", yil: "1793", kit: "yakinda", sayfa: null,
-    pdf: null, kare: null, youtube: "LflobCFOxZA" }
+    pdf: null, kare: null, youtube: "LflobCFOxZA" },
+  { no: 20, slug: "halka-yol-gosteren-ozgurluk", ad: "Halka Yol Gösteren Özgürlük", ressam: "Eugène Delacroix", yil: "1830", kit: "yakinda", sayfa: null,
+    pdf: null, kare: null, youtube: "TqU_mvhTJKE" }
 ];
