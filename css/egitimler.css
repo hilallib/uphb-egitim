@@ -151,3 +151,8 @@
 .eg-evren:is(:hover,:focus-visible) { text-decoration-thickness:2px; }
 .eg-hero-y .eg-iletisim { background:#063d37; border-color:#063d37; padding:7px 14px; color:white; }
 .eg-hero-y .eg-iletisim:hover, .eg-hero-y .eg-iletisim:focus-visible { background:#075e49; border-color:#075e49; }
+
+/* Film ekibi, Evren ile aynı vurgu renklerini kullanır. */
+.page-egitim.eg-film { --amber: #00fff4; }
+.eg-film .ed-ekip li:nth-child(3n) { --r: #4d6bff; }
+.eg-film .ed-acilir li::before { border-color: #00fff4; }
