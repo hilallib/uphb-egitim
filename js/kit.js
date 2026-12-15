@@ -28,7 +28,7 @@
       kitBtn + yt + '</div></article>';
   }
 
-  /* galeride her 4 eserden sonra ince ön başvuru şeridi (cümleler sırayla değişir) */
+  /* galeride her 4 eserden sonra ince iletişim şeridi (cümleler sırayla değişir) */
   var SERIT = [
     ["Bu filmleri nasıl yaptığımızı birebir öğren.", "Araştırma, senaryo, görsel, hareket ve kurgu: yapay zekâ ekibiyle bir tablonun filme dönüşmesi."],
     ["Tabloyu değil, kendi projeni canlandır.", "Aynı yöntemi kendi işin üzerinde, Hilal Baktaş ile özel derste uygula."],
@@ -39,7 +39,7 @@
     return '<aside class="kit-serit">' +
       '<img src="/kitler/medya/hilal-beyaz.jpg" alt="Hilal Baktaş" loading="lazy" width="64" height="64">' +
       '<div><p class="ks-kick">Hilal Baktaş ile özel ders</p><p class="ks-title">' + t[0] + '</p><p class="ks-sub">' + t[1] + '</p></div>' +
-      '<a class="btn btn-primary" href="/#basvuru">Ön başvuru yap →</a></aside>';
+      '<a class="btn btn-primary" href="https://wa.me/905324363068" target="_blank" rel="noopener noreferrer" data-whatsapp>WhatsApp ile iletişim →</a></aside>';
   }
 
   function listeyiDoldur() {

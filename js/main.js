@@ -1,4 +1,4 @@
-/* Lenis akışkan scroll + çağ sahneleri + sihirli geçişler + başvuru formu */
+/* Lenis akışkan scroll + çağ sahneleri + sihirli geçişler */
 (function () {
   var qa = /noanim/.test(location.search);
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || qa;
@@ -260,6 +260,13 @@
     var go = hlBox.querySelector(".hlb-go");
     go.textContent = d.cta;
     go.setAttribute("href", d.href);
+    if (d.href.startsWith("https://wa.me/")) {
+      go.target = "_blank";
+      go.rel = "noopener noreferrer";
+    } else {
+      go.removeAttribute("target");
+      go.removeAttribute("rel");
+    }
     hlBox.style.setProperty("--hl", d.color);
     hlBox.classList.add("show");
     void hlBox.offsetWidth; // display:none → block geçişinde transition için reflow şart
@@ -401,65 +408,6 @@
   } else {
     document.querySelectorAll("[data-reveal],[data-fade]").forEach(function (el) {
       el.style.opacity = 1; el.style.transform = "none";
-    });
-  }
-
-  /* ── ÖN BAŞVURU FORMU: FormSubmit → hilalbaktas11@gmail.com (cc hb@hb-academy.com.tr) + WhatsApp (Hilal) ── */
-  var WA_NO = "905324363068";
-  var form = document.getElementById("applyForm");
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var btn = document.getElementById("applyBtn");
-      var status = document.getElementById("formStatus");
-      var data = {
-        name: form.name.value.trim(),
-        email: form.email.value.trim(),
-        phone: form.phone.value.trim(),
-        job: form.job.value.trim(),
-        message: form.message.value.trim(),
-        kvkk_onayi: document.getElementById("f-kvkk") && document.getElementById("f-kvkk").checked ? "Onaylandı" : "—",
-        _subject: "Üretken YZ & AI Agents — Ön Başvuru: " + form.name.value.trim(),
-        _template: "table",
-        _cc: "hb@hb-academy.com.tr",
-        _captcha: "false"
-      };
-      // WhatsApp'ı tıklama anında aç (sonradan açılırsa tarayıcı açılır pencereyi engeller)
-      var waMsg = "Merhaba, uphbacademy.com.tr'den ön başvuru bırakıyorum.\n" +
-        "Ad Soyad: " + data.name + "\nE-posta: " + data.email + "\nTelefon: " + data.phone +
-        (data.job ? "\nMeslek: " + data.job : "") + (data.message ? "\nBeklenti: " + data.message : "");
-      window.open("https://wa.me/" + WA_NO + "?text=" + encodeURIComponent(waMsg), "_blank", "noopener");
-      btn.disabled = true; btn.textContent = "Gönderiliyor…";
-      status.className = "form-status";
-      fetch("https://formsubmit.co/ajax/98b368cb09fe312e947122767eaca892", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(data)
-      }).then(function (r) { return r.json(); }).then(function (res) {
-        if (res.success === "true" || res.success === true) {
-          form.reset();
-          if (window.uphbOlay) window.uphbOlay("generate_lead", { form: "on_basvuru" });
-          // kapı açılır, ışık süzülür
-          var door = document.getElementById("formDoor");
-          if (door) {
-            form.style.display = "none";
-            door.hidden = false;
-            requestAnimationFrame(function () {
-              requestAnimationFrame(function () { door.classList.add("open"); });
-            });
-          } else {
-            status.className = "form-status ok";
-            status.textContent = "✓ Başvurun alındı! En geç 24 saat içinde sana döneceğiz.";
-          }
-          magicBurst();
-          setTimeout(magicBurst, 1100);
-        } else { throw new Error("formsubmit"); }
-      }).catch(function () {
-        // mail gitmediyse yedek WhatsApp: açılan penceredeki mesajın gönderilmesi yeterli
-        status.className = "form-status err";
-        status.innerHTML = "Form e-postayla iletilemedi. Açılan WhatsApp penceresindeki mesajı gönderirsen başvurun bize ulaşır. Olmazsa: <b>hb@hb-academy.com.tr</b> ya da Instagram <b>@uphbacademy</b>.";
-        btn.disabled = false; btn.textContent = "Ön Başvuru Yap →";
-      });
     });
   }
 

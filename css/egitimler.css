@@ -139,3 +139,15 @@
   .eg-btn { justify-content: center; } .kitap-kutu { width: 90%; }
 }
 @media (prefers-reduced-motion: reduce) { .kitap-kutu, .eg-afis::before { transition: none; } .yk, .yh, .sekmeli .ed-b { animation: none; } }
+
+/* Eğitim iletişim bağlantıları */
+.ed-btn:has(.wa-elma), .eg-btn:has(.wa-elma) { gap: 8px; text-align: center; line-height: 1.25; font-size: 16px; }
+.ed-btn img.wa-elma, .eg-btn img.wa-elma { width: 32px; height: 32px; flex: none; border-radius: 0; }
+.ed-hizli .ed-btn:has(.wa-elma) { padding: 5px 14px; }
+
+.eg-evren { display:flex; align-items:center; gap:8px; width:fit-content; max-width:100%; margin-top:12px; min-height:44px; font-size:16px; font-weight:700; line-height:1.25; color:var(--mavi); text-decoration:underline; text-underline-offset:4px; }
+.ed-bas .eg-evren { color:#fff; }
+.eg-evren span { font-size:22px; }
+.eg-evren:is(:hover,:focus-visible) { text-decoration-thickness:2px; }
+.eg-hero-y .eg-iletisim { background:#063d37; border-color:#063d37; padding:7px 14px; color:white; }
+.eg-hero-y .eg-iletisim:hover, .eg-hero-y .eg-iletisim:focus-visible { background:#075e49; border-color:#075e49; }

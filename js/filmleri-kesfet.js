@@ -1,3 +1,12 @@
+// Arşiv içindeki bölüm geçişlerinden bağımsız olarak geldiği sayfaya dön.
+if (document.referrer) {
+  const source = new URL(document.referrer);
+  if (source.origin === location.origin && source.pathname !== location.pathname) {
+    const link = document.getElementById('cinema-return');
+    link.href = source.href;
+    link.setAttribute('aria-label', 'Geldiğin sayfaya geri dön');
+  }
+}
 const $=id=>document.getElementById(id);
 const series=['sifirdan-bire','tarihte-o-an','muzigin-icine','sofinin-soru-isigi','hildenin-yolculugu','yazarin-masasi','mitoloji-evreni','evvel-zaman','another-room-istanbul'];
 const clean=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
