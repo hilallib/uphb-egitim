@@ -1,0 +1,36 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Film ve Animasyon Evreni · UP-HB Academy</title>
+<meta name="description" content="UP-HB Academy’nin filmlerini ve animasyonlarını keşfet. Bir ruh hâli seç, kısa önizlemeleri izle ve serilere göz at.">
+<link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/sinema.css">
+</head><body>
+<canvas id="uzay" aria-hidden="true"></canvas>
+<header><a href="index.html"><img src="assets/logo-beyaz.png" alt="UP-HB Academy"></a>
+<div class="brand">
+<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-9 20 20)"><rect x="4" y="4" width="32" height="32" rx="5"/><path d="M6 10h28M6 30h28M11 5v4m6-4v4m6-4v4m6-4v4M11 31v4m6-4v4m6-4v4m6-4v4"/><path d="M17 15v10l9-5z" fill="currentColor"/></g></svg>
+<span>Film <span class="and">ve</span> Animasyon <strong>Evreni</strong></span></div>
+<nav aria-label="Sinema">
+<a href="#arsiv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Seriler</a>
+<a href="egitimler/film-ve-animasyon-ai-ekibi.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 12v5q6 5 12 0v-5m4-3v8"/></svg>Film Eğitimi <span aria-hidden="true">↗</span></a>
+<a href="#tools" id="search" aria-label="Arşivde ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Ara</a>
+</nav></header>
+<main>
+<section id="feature" tabindex="-1" aria-label="Öne çıkan bölüm">
+<div id="back"></div><a id="heroLink" target="_blank" rel="noopener noreferrer" aria-label="YouTube’da izle"></a>
+<article id="copy">
+<a id="series"></a><h1 id="title">Film ve Animasyon Evreni</h1>
+<p id="desc"></p>
+<div class="buttons"><a id="watch" target="_blank" rel="noopener">▶　YouTube’da izle</a><a id="visit">Seriye git ↗</a></div>
+</article>
+<div id="controls"><button id="pause" aria-label="Hareketi durdur">Ⅱ</button><button id="prev" aria-label="Önceki öneri">‹</button><span id="position"></span><button id="next" aria-label="Sonraki öneri">›</button></div>
+<div id="timer"></div>
+</section>
+<section id="arsiv">
+<h2>Bugün nereye <em>gidelim?</em></h2>
+<div id="moods" aria-label="İlgi alanı"></div>
+<div id="tools"><input type="search" placeholder="Film, kişi veya yer ara" aria-label="Arşivde ara" id="q"><select id="filter" aria-label="Seri seç"><option value="">Tüm seriler</option></select><button id="random">Bana bir bölüm seç ↗</button><span id="count" role="status">Arşiv açılıyor…</span></div>
+<div id="gallery"></div>
+</section>
+</main>
+<footer><a href="egitimler/film-ve-animasyon-ai-ekibi.html">Film ve Animasyon eğitimini keşfet →</a><a href="index.html">UP-HB Academy ↗</a></footer>
+<script src="js/kit-liste.js"></script><script src="js/sinema-onizleme.js"></script><script src="js/sinema-uzay.js"></script><script src="js/filmleri-kesfet.js"></script></body></html>
