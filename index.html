@@ -33,6 +33,19 @@
 {"@context":"https://schema.org","@type":"Course","name":"Üretken YZ & AI Agents — Analog Patron, Dijital Ekip","description":"Kişiye ve projesine özel eğitim: profesyonel video üretimi veya ihtiyaca özel AI Agent sistemi kurma.","provider":{"@type":"EducationalOrganization","name":"UP-HB Academy","url":"https://uphbacademy.com.tr/"},"inLanguage":"tr"}
 </script>
 <style>
+  @font-face{font-family:SpaceCinema;src:url('/assets/sinema/space-latin.woff2') format('woff2');font-weight:300 700;font-display:swap}
+  @font-face{font-family:SpaceCinema;src:url('/assets/sinema/space-latin-ext.woff2') format('woff2');font-weight:300 700;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+  #rehberin { scroll-margin-top:80px; row-gap:clamp(32px,4vw,62px); }
+  #rehberin .motto {
+    margin:0; width:100%; text-align:center;
+    font:650 clamp(18px,3.65vw,54px)/1.16 SpaceCinema,system-ui,sans-serif;
+    letter-spacing:-.035em; color:var(--ink);
+  }
+  #rehberin .motto span { display:block; }
+  #rehberin .motto span:nth-child(2) { color:var(--turq); }
+  #rehberin .motto span:last-child { color:var(--pink); }
+  #rehberin .bio-contact { color:var(--turq); text-decoration:underline; text-underline-offset:.22em; }
+  #rehberin .bio-contact:hover { color:var(--pink); }
   .instructor #iletisim { width:min(100%,420px); margin-inline:auto; scroll-margin-top:100px; }
   #iletisim .apply-portrait { width:min(100%,320px); margin-bottom:22px; }
   #iletisim h2 { font-size:clamp(27px,3vw,38px); line-height:1.15; margin:0 0 22px; text-wrap:balance; }
@@ -333,7 +346,8 @@
   </section>
 
   <!-- ─── EĞİTMEN ─── -->
-  <section class="interlude instructor">
+  <section class="interlude instructor" id="rehberin">
+    <p class="motto"><span>FELSEFİ DÜŞÜN,</span> <span>TEKNOLOJİ İLE DÖNÜŞTÜR,</span> <span>PROJELERLE İZ BIRAK</span></p>
     <div id="iletisim" class="pricing">
       <div class="apply-portrait"><img src="assets/hilal-basvuru.webp?v2" alt="Hilal Baktaş" loading="lazy" width="636" height="948"></div>
       <h2 class="glow-title">Birlikte <span class="hl">ne üretelim?</span></h2>
@@ -361,7 +375,7 @@
         <span data-reveal>Dünya Bankası ödüllü proje: FaceStaj (2010)</span>
         <span data-reveal>İBB dahil kamu kurumlarına YZ eğitimleri</span>
       </div>
-      <p class="lead" data-reveal style="margin-top:1.4rem;">Eğitime kesin kayıt olduktan sonra, <span class="hl">eğitmen ile projelerinizi konuşmak için birebir görüşeceksiniz.</span></p>
+      <p class="lead" data-reveal style="margin-top:1.4rem;">Eğitim detayları için <a class="bio-contact" href="https://wa.me/905324363068?text=Merhaba%2C%20e%C4%9Fitim%20detaylar%C4%B1%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">eğitmenle iletişime geç.</a></p>
     </div>
   </section>
 
