@@ -1,0 +1,10 @@
+{
+ "name":"UP-HB TV","short_name":"UP-HB TV","lang":"tr","id":"./","start_url":"./","scope":"./",
+ "display":"standalone","background_color":"#000000","theme_color":"#09090c",
+ "description":"UP-Verse dizileri, kısa filmler ve animasyonlar",
+ "icons":[
+ {"src":"simgeler/192.png","sizes":"192x192","type":"image/png"},
+ {"src":"simgeler/512.png","sizes":"512x512","type":"image/png"},
+ {"src":"simgeler/mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}
