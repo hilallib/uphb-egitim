@@ -84,3 +84,9 @@ article img.cover{aspect-ratio:auto;object-fit:contain;max-height:46svh}
 .seriesTop.art-1 .scene{object-position:0 21%;transform-origin:0 28%}
 .seriesTop.art-0 .scene{object-position:50% 31%}
 @media(max-width:680px){.hero h1{font-size:clamp(38px,11.6vw,54px)}.hero{min-height:60svh}.rail .collection{flex-basis:39vw}}
+
+.hero{touch-action:pan-y pinch-zoom}
+.hero .dots{width:min(330px,90vw);gap:0}
+.hero .dots button{flex:1;min-width:0;padding:15px 2px}
+.hero .dots button.active{flex:1.65}
+.hero .dots span{width:100%}

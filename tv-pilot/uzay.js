@@ -17,9 +17,30 @@
     ]);
     paint();
   }
+  // UP-HB TV genel sahnesi. Çizgiler, yıldızlar ve paneller aynı saatle durur.
+  function orbits(t){
+    const small=w<=600, scale=small?1.65:1;
+    ctx.save();
+    ctx.translate(w*(1-scale)/2,0);
+    ctx.scale(w*scale/1400,h/900);
+    ctx.lineWidth=1/Math.max(.4,Math.sqrt(w*scale*h/1260000));
+    ctx.lineCap='round';
+    for(const [angle,a,b,color,duration] of [[-23,930,277,colors[0],24],[20,978,301,'#ef73cb',-31]]){
+      const angleRad=angle*Math.PI/180;
+      ctx.strokeStyle=color;
+      ctx.globalAlpha=small?.14:.2;
+      ctx.beginPath();ctx.ellipse(720,435,a,b,angleRad,0,2*Math.PI);ctx.stroke();
+      const pos=t*2*Math.PI/duration+(angle<0?2.8:0);
+      ctx.globalAlpha=small?.48:.68;
+      ctx.beginPath();ctx.ellipse(720,435,a,b,angleRad,pos,pos+.36);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(720,435,a,b,angleRad,pos+.48,pos+.5);ctx.stroke();
+    }
+    ctx.restore();
+  }
   function paint(){
     ctx.clearRect(0,0,w,h);
     const t=time,sy=scrollY;
+    orbits(t);
     for(const [u,v,z,f,color] of stars){
       const x=u*w+Math.sin(t*.35+f)*z*10+px*z*16;
       const y=((v*h-t*(2+7*z)-sy*.065*z+py*z*14)%(h+12)+h+12)%(h+12)-6;

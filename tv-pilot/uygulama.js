@@ -42,17 +42,24 @@ const card=(x,isSeries=false)=>{
 }
 const grid=(arr,s=false,cls='grid')=>`<div class="${cls}">${arr.map(x=>card(x,s)).join('')}</div>`
 const covers=[1,3,4,0,2,5,6,7,8,9].map(n=>groups[n][0])
-const featured=[groups[0][0],groups[1][0],groups[4][0],groups[3].at(-1),groups[2][0]]
+const featured=[...new Set([0,1,4,3,2,...groups.keys()])]
+ .filter(n=>groups[n]?.length)
+ .map(n=>n===3?groups[n].at(-1):groups[n][0])
 function hero(i){
  index=(i+featured.length)%featured.length
  const x=featured[index],h=$('.hero')
  h.className="hero art-"+x.n
- h.innerHTML=`<img alt="" src="${x.n===1?poster(x):img(x)}">${x.clip&&navigator.onLine&&!paused&&!modal.open?'<video autoplay muted loop playsinline src="'+clip(x)+'"></video>':''}
+ h.innerHTML=`<img alt="" src="${poster(x)}">${x.clip&&navigator.onLine&&!paused&&!modal.open?'<video autoplay muted loop playsinline src="'+clip(x)+'"></video>':''}
  <div class=copy><div class=eyebrow>✦ &nbsp; UP-Originals</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
  <div class=dots>${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`
  let start
- h.ontouchstart=e=>start=e.touches[0].clientX
- h.ontouchend=e=>{const dx=start-e.changedTouches[0].clientX;if(Math.abs(dx)>65)hero(index-Math.sign(dx))}
+ h.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null
+ h.ontouchend=e=>{
+  if(!start)return
+  const end=e.changedTouches[0],dx=start.clientX-end.clientX,dy=start.clientY-end.clientY
+  start=null
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))hero(index+Math.sign(dx))
+ }
  clearInterval(timer)
  timer=setInterval(()=>{if(!paused&&!document.hidden&&!modal.open&&h.getBoundingClientRect().bottom>140&&!h.contains(document.activeElement))hero(index+1)},9000)
 }
