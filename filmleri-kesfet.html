@@ -1,47 +1,48 @@
-<!doctype html><html lang="tr"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yapay Zekâ Filmleri ve Animasyon Evreni | UP-HB Academy</title>
-<meta name="description" content="UP-HB Academy’nin yapay zekâyla üretilen kısa filmlerini ve animasyonlarını keşfet. Serilere göz at, önizlemeleri izle ve film eğitimini incele.">
-<link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/sinema.css?v3">
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UP-HB TV · Mobil uygulama çok yakında | UP-HB Academy</title>
+<meta name="description" content="UP-HB TV mobil uygulaması çok yakında. Yapay zekâ dizileri, kısa filmler ve animasyonlar için @uphb.tv hesabını takip et.">
 <link rel="canonical" href="https://uphbacademy.com.tr/filmleri-kesfet.html">
-<meta property="og:type" content="website">
+<link rel="icon" href="yz-film/medya/uphb-tv-ikon.png">
+<meta property="og:title" content="UP-HB TV · Mobil uygulama çok yakında">
+<meta property="og:image" content="https://uphbacademy.com.tr/yz-film/medya/uphb-tv-paylasim.png">
 <meta property="og:url" content="https://uphbacademy.com.tr/filmleri-kesfet.html">
-<meta property="og:title" content="Yapay Zekâ Filmleri ve Animasyon Evreni | UP-HB Academy">
-<meta property="og:description" content="UP-HB Academy’nin yapay zekâyla üretilen kısa filmlerini ve animasyonlarını keşfet. Serilere göz at, önizlemeleri izle ve film eğitimini incele.">
-<meta property="og:image" content="https://uphbacademy.com.tr/yz-film/medya/thumb-yz-film.jpg">
-<meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Film ve Animasyon Evreni", "inLanguage": "tr", "url": "https://uphbacademy.com.tr/filmleri-kesfet.html", "description": "UP-HB Academy’nin yapay zekâyla üretilen kısa filmlerini ve animasyonlarını keşfet. Serilere göz at, önizlemeleri izle ve film eğitimini incele.", "publisher": {"@id": "https://uphbacademy.com.tr/#org"}}</script>
-</head><body>
+<meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff;background:#000;font:16px/1.55 system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.7;mask-image:radial-gradient(ellipse at 50% 37%,transparent 16%,#000 83%)}
+header{display:flex;align-items:center;justify-content:space-between;position:relative;padding:20px 5vw}
+a,button{font:inherit;color:inherit;text-decoration:none}button{cursor:pointer;border:1px solid #fff5;border-radius:50%;width:44px;height:44px;background:#111}
+main{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 6vw 68px;min-height:calc(100svh - 84px)}
+img{width:min(58vw,32svh,320px);height:auto}
+h1{font:normal clamp(40px,5vw,76px)/1 Georgia,serif;letter-spacing:-.035em;margin:4vh 0 0;text-wrap:balance}
+em{color:#ff81cb}p{font-size:clamp(16px,1.6vw,21px);color:#dfdce8;max-width:43ch;text-wrap:balance;margin:22px auto 30px}
+main a{display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:40px;background:#fff;color:black;font-weight:650;padding:14px 24px}
+main a:hover{background:#00fff4}a:focus-visible,button:focus-visible{outline:3px solid #00fff4;outline-offset:5px}
+@media(max-width:560px){h1 em{display:block;margin-top:6px}header{font-size:14px}main{padding-bottom:54px}}
+</style>
+</head>
+<body>
 <canvas id="uzay" aria-hidden="true"></canvas>
-<header><a href="index.html"><img src="assets/logo-beyaz.png" alt="UP-HB Academy"></a>
-<div class="brand">
-<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-9 20 20)"><rect x="4" y="4" width="32" height="32" rx="5"/><path d="M6 10h28M6 30h28M11 5v4m6-4v4m6-4v4m6-4v4M11 31v4m6-4v4m6-4v4m6-4v4"/><path d="M17 15v10l9-5z" fill="currentColor"/></g></svg>
-<span>Film <span class="and">ve</span> Animasyon <strong>Evreni</strong></span></div>
-<a id="cinema-return" href="/" aria-label="Ana sayfaya geri dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Geri</a>
-<nav aria-label="Sinema">
-<a href="#arsiv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Seriler</a>
-<a href="egitimler/film-ve-animasyon-ai-ekibi.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 12v5q6 5 12 0v-5m4-3v8"/></svg>Film Eğitimi <span aria-hidden="true">↗</span></a>
-<a href="#tools" id="search" aria-label="Arşivde ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Ara</a>
-</nav></header>
+<header><a href="/">← &nbsp; UP-HB Academy</a><button aria-label="Hareketi durdur" id="pause">Ⅱ</button></header>
 <main>
-<section id="feature" tabindex="-1" aria-label="Öne çıkan bölüm">
-<div id="back"></div><a id="heroLink" target="_blank" rel="noopener noreferrer" aria-label="YouTube’da izle"></a>
-<article id="copy">
-<a id="series"></a><h1 id="title">Film ve Animasyon Evreni</h1>
-<p id="desc"></p>
-<div class="buttons"><a id="watch" target="_blank" rel="noopener">▶　YouTube’da izle</a><a id="visit">Seriye git ↗</a></div>
-</article>
-<div id="controls"><button id="pause" aria-label="Hareketi durdur">Ⅱ</button><button id="prev" aria-label="Önceki öneri">‹</button><span id="position"></span><button id="next" aria-label="Sonraki öneri">›</button></div>
-<div id="timer"></div>
-</section>
-<section id="arsiv">
-<h2>Bugün nereye <em>gidelim?</em></h2>
-<div id="moods" aria-label="İlgi alanı"></div>
-<div id="tools"><input type="search" placeholder="Film, kişi veya yer ara" aria-label="Arşivde ara" id="q"><select id="filter" aria-label="Seri seç"><option value="">Tüm seriler</option></select><button id="random">Bana bir bölüm seç ↗</button><span id="count" role="status">Arşiv açılıyor…</span></div>
-<div id="gallery"></div>
-</section>
+<img src="yz-film/medya/uphb-tv.svg" alt="UP-HB TV" width="1275" height="1234">
+<h1>Mobil uygulama <em>çok yakında</em></h1>
+<p>Yapay zekâ dizileri, kısa filmler ve animasyonlar cebine geliyor. İlk gösterimleri ve çıkış haberini Instagram’da takip et.</p>
+<a href="https://www.instagram.com/uphb.tv/" target="_blank" rel="noopener noreferrer">@uphb.tv’yi takip et <span aria-hidden="true">↗</span></a>
 </main>
-<footer><a href="egitimler/film-ve-animasyon-ai-ekibi.html">Film ve Animasyon eğitimini keşfet →</a><a href="index.html">UP-HB Academy ↗</a></footer>
-<script src="js/kit-liste.js"></script><script src="js/sinema-onizleme.js"></script><script src="js/sinema-uzay.js"></script><script src="js/filmleri-kesfet.js?v2"></script><script src="/js/music.js?v13"></script>
-<script src="/js/iletisim.js?v6"></script>
+<script src="js/sinema-uzay.js"></script>
+<script>
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const button=document.getElementById('pause');
+function motion(){
+ button.textContent=paused?'▷':'Ⅱ';
+ button.setAttribute('aria-label',paused?'Hareketi başlat':'Hareketi durdur');
+ dispatchEvent(new CustomEvent('sinema-hareket',{detail:paused}));
+}
+button.onclick=()=>{paused=!paused;motion()};motion();
+</script>
 </body></html>

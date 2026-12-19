@@ -1997,7 +1997,7 @@ body.holo-hover { cursor: pointer; }
   .nav-link { white-space: nowrap; letter-spacing: .08em; font-size: 10.5px; gap: 7px; padding: 5px 12px 5px 6px; }
 }
 @media (min-width: 861px) and (max-width: 1260px) {
-  .nav-link:not(.active) > span:last-child { display: none; }
+  .nav-link:not(.active):not(.uphb-tv-link) > span:last-child { display: none; }
   .nav-link:not(.active) { padding: 5px; }
 }
 
