@@ -102,6 +102,17 @@ p.definition{color:#c8c7d6;max-width:58ch;line-height:1.5;margin:0 0 18px;font-s
 .hero .eyebrow{display:flex;align-items:center;gap:8px}
 .originalsLogo{display:inline-block;flex:none;height:clamp(32px,6vw,42px);aspect-ratio:640/805;background:url("simgeler/kalp.svg") center/contain no-repeat}
 
+.hero .sound,.card .sample{display:grid;place-items:center;position:absolute;z-index:2;border:1px solid #ffffff75;background:#070b18a8;backdrop-filter:blur(8px);color:white;border-radius:50%;width:44px;height:44px;padding:0}
+.hero .sound{right:var(--p);top:calc(116px + env(safe-area-inset-top))}
+.hero .sound[aria-pressed=true]{color:#67ccff;border-color:currentColor}
+.card .sample{display:none;top:5%;right:5%;width:36px;height:36px}
+.card .sample:before{content:'▶';font-size:14px}
+.card.watching .sample:before{content:'Ⅱ'}
+@media(any-pointer:coarse){body:not(.motionOff) .card .sample{display:grid}}
+.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .24s}
+.card .poster video{z-index:-2}
+.card.watching video{opacity:1}
+
 /* UP-HB TV — ana ekran çalışması */
 body:has(.hero){--a:#5bf6ea;--p:clamp(18px,5vw,108px)}
 body:has(.hero) header{padding-top:calc(15px + env(safe-area-inset-top));background:linear-gradient(#05040b99,transparent)}

@@ -28,7 +28,7 @@ const sosyal=(()=>{
  }
  function openTab(t='kesfet'){
   if(!studio.leave())return
-  clearInterval(timer);page=4;tab=t
+  stopCard();themeAudio.pause();clearInterval(timer);page=4;tab=t
   document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===4))
   render();scrollTo(0,0)
  }
