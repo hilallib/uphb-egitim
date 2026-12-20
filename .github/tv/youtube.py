@@ -15,7 +15,7 @@ def entries(raw,playlist,series):
   title=' '.join(el.findtext('{*}title','').split())
   clean=re.sub('[^a-z]','',unicodedata.normalize('NFKD',title).lower())
   if (el.findtext('{*}channelId')!=CHANNEL or not re.fullmatch('[a-zA-Z0-9_-]{11}',vid)
-      or not title or 'anotherroom' in clean or title.lower() in ('private video','deleted video')):continue
+      or not title or ('anotherroom' in clean or 'anotheroom' in clean) or title.lower() in ('private video','deleted video')):continue
   published=datetime.fromisoformat(el.findtext('{*}published').replace('Z','+00:00'))
   if published>datetime.now(timezone.utc):continue
   yield dict(id=vid,title=title[:200],series=series,published=published.isoformat(),playlist=playlist)

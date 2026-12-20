@@ -1,0 +1,42 @@
+// The bundled catalog remains usable offline. Only merge known series and valid video IDs.
+const updates=(()=>{
+ const source='https://raw.githubusercontent.com/hilallib/uphb-egitim/tv-katalog/bolumler.json'
+ const key='uphbtv-releases-v1'
+ function merge(list){
+  if(!Array.isArray(list))return false
+  const known=new Set(Object.values(catalog).flat().map(x=>x.id))
+  let changed=false
+  for(const x of list){
+   if(!x||typeof x.id!=='string'||!/^[a-zA-Z0-9_-]{11}$/.test(x.id)||known.has(x.id)||
+    typeof x.series!=='string'||!Object.hasOwn(catalog,x.series)||typeof x.title!=='string'||
+    !x.title.trim()||/another[\W_]*r{0,1}oom/i.test(x.title)||!Number.isFinite(Date.parse(x.added)))continue
+   const n=Object.keys(catalog).indexOf(x.series)
+   const item={n,id:x.id,title:x.title.slice(0,200),tag:'YouTube · '+new Date(x.published).toLocaleDateString('tr-TR'),desc:'',extra:false,clip:false,added:Date.parse(x.added)}
+   catalog[x.series].push(item)
+   known.add(x.id);changed=true
+  }
+  return changed
+ }
+ merge(window.initialReleases)
+ try{merge(JSON.parse(localStorage.getItem(key)))}catch{}
+ let last=0
+ async function refresh(){
+  if(!navigator.onLine||document.hidden||Date.now()-last<60000)return
+  last=Date.now()
+  try{
+   const res=await fetch(source,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'})
+   if(!res.ok)return
+   const list=await res.json()
+   if(!merge(list))return
+   try{localStorage.setItem(key,JSON.stringify(list))}catch{}
+   films.splice(0,films.length,...groups.flat())
+   if(page===0&&!modal.open&&scrollY<50)go(0)
+   else if(page===1&&!modal.open&&!$('input')?.value&&scrollY<50)go(1)
+  }catch{/* Preserve the last successful catalog when offline. */}
+ }
+ addEventListener('load',refresh)
+ addEventListener('online',()=>{last=0;refresh()})
+ document.addEventListener('visibilitychange',refresh)
+ setInterval(refresh,30*60*1000)
+ return {refresh}
+})()

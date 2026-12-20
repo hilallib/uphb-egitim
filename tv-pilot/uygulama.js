@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),article=$('article'),names=Object.keys(catalog)
 const groups=Object.values(catalog),films=groups.flatMap((g,n)=>g.map(x=>Object.assign(x,{n}))),byId=id=>films.find(x=>x.id===id)
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-const img=x=>'medya/'+x.id+'.jpg',clip=x=>'medya/'+x.id+'.mp4'
+const img=x=>x.added?'https://i.ytimg.com/vi/'+x.id+'/hqdefault.jpg':'medya/'+x.id+'.jpg',clip=x=>'medya/'+x.id+'.mp4'
 function read(k,d){try{return JSON.parse(localStorage.getItem('uphbtv-pilot-'+k))??d}catch{return d}}
 function save(k,d){try{localStorage.setItem('uphbtv-pilot-'+k,JSON.stringify(d));return true}catch{return false}}
 let saved=read('saved',[]),paused=matchMedia('(prefers-reduced-motion: reduce)').matches,page=0,index=0,timer,player,positions=read('positions',{}),ticker
@@ -28,17 +28,19 @@ function forget(){
  modal.close();go(2)
 }
 const paths=['M3 10 12 3l9 7v11h-6v-7H9v7H3Z','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-3 5-5 3 3-5Z','M5 3h14v18l-7-5-7 5Z','M3 7h18v14H3ZM3 7V3h18v4M9 3 6 7m9-4-3 4m8-4-3 4M12 11v6m-3-3h6']
-$('nav').innerHTML=['Ana sayfa','UP-Verse','Listem'].map((l,i)=>`<button onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg>${l}</button>`).join('')
+$('nav').innerHTML=['Ana sayfa','UP-Verse','Listem','UP-Studios'].map((l,i)=>`<button onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg>${l}</button>`).join('')
 const btn=(label,action,primary=false)=>`<button class="pill ${primary?'primary':''}" onclick="${action}">${label}</button>`
 const poster=x=>'medya/seri/'+groups[x.n][0].id+'.jpg'
 const genre=['Dikey dizi','Kadın filozoflar','Mitoloji','Tarih','Masal','Felsefe','Edebiyat','Belgesel','Anime','Sanat']
+const fresh=x=>x.added&&Date.now()-x.added<30*86400000&&!watched[x.id]
+const badge='<span class="newRelease">Yeni bölüm</span>'
 const card=(x,isSeries=false)=>{
  if(isSeries)return `<button class="card collection art-${x.n}" onclick="series(${x.n})">
  <span class="poster"><img class="scene" loading="lazy" src="${poster(x)}" alt="">
  <img class="seal" src="simgeler/marka.svg" alt="">
  <b>${esc(names[x.n])}</b></span>
- <small>${genre[x.n]} · ${groups[x.n].length} video</small></button>`
- return `<button class="card episode" onclick="film('${x.id}')"><span class=still><img loading=lazy src="${img(x)}" alt=""></span><b>${esc(x.title)}</b><small>${esc(names[x.n])}</small>${meter(x)}</button>`
+ ${groups[x.n].some(fresh)?badge:''}<small>${genre[x.n]} · ${groups[x.n].length} video</small></button>`
+ return `<button class="card episode" onclick="film('${x.id}')"><span class=still><img loading=lazy src="${img(x)}" alt=""></span><b>${esc(x.title)}</b>${fresh(x)?badge:''}<small>${esc(names[x.n])}</small>${meter(x)}</button>`
 }
 const grid=(arr,s=false,cls='grid')=>`<div class="${cls}">${arr.map(x=>card(x,s)).join('')}</div>`
 const covers=[1,3,4,0,2,5,6,7,8,9].map(n=>groups[n][0])
@@ -50,7 +52,7 @@ function hero(i){
  const x=featured[index],h=$('.hero')
  h.className="hero art-"+x.n
  h.innerHTML=`<img alt="" src="${poster(x)}">${x.clip&&navigator.onLine&&!paused&&!modal.open?'<video autoplay muted loop playsinline src="'+clip(x)+'"></video>':''}
- <div class=copy><div class=eyebrow>✦ &nbsp; UP-Originals</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
+ <div class=copy><div class=eyebrow>✦ &nbsp; UP-Originals</div><div class="originalNote">Hilal Baktaş imzalı özgün film ve diziler</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
  <div class=dots>${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`
  let start
  h.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null
@@ -66,15 +68,16 @@ function hero(i){
 const moods=['Biraz huzur','Sanatı keşfedeyim','Geçmişe gideyim','Hayal kurayım','Yeni bir şey öğreneyim']
 function suggest(i){const list=films.filter(x=>[[0,9],[1,7,9],[2,3],[4,6],[5,8]][i].includes(x.n)&&!x.extra);film(list[Math.floor(Math.random()*list.length)].id)}
 function go(n){
- if(n<0||n>2)return
+ if(!studio.leave())return
  page=n;clearInterval(timer);scrollTo(0,0)
  document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',n===j))
  if(n===0){
+ const latest=films.filter(x=>x.added).reverse().sort((a,b)=>b.added-a.added).slice(0,12)
  const recent=Object.keys(positions).reverse().map(byId).filter(Boolean)
- main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2>UP-Verse</h2><button onclick="go(1)">Tümü &nbsp;↗</button></div>${grid(covers,true,'rail')}<h2>Bu akşam <i>ne izlesem?</i></h2><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div><h2>FelseFemina</h2>${grid(groups[1],false,'rail')}<h2>Tabloların İçine</h2>${grid(groups[9],false,'rail')}`
+ main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2>UP-Verse</h2><button onclick="go(1)">Tümü &nbsp;↗</button></div><p class="definition">Her dizinin dünyasını keşfet, bölümleri sırayla izle.</p>${grid(covers,true,'rail')}${latest.length?'<h2>Yeni Eklenenler</h2>'+grid(latest,false,'rail'):''}<button class="studioLink" onclick="go(3)"><span><strong>UP-Studios</strong>Öğrenci filmleri için afiş ve film kartı atölyesi</span><span aria-hidden="true">↗</span></button><h2>Bu akşam <i>ne izlesem?</i></h2><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div><h2>FelseFemina</h2>${grid(groups[1],false,'rail')}<h2>Tabloların İçine</h2>${grid(groups[9],false,'rail')}`
  hero(index)
  }else if(n===1){
- main.innerHTML='<div class=eyebrow>' + groups.length + ' koleksiyon · ' + films.length + ' video</div><h1>UP-Verse</h1><input type=search placeholder="Film, karakter veya seri ara" aria-label="Katalogda ara"><section>'+grid(covers,true)+'</section>'
+ main.innerHTML='<div class=eyebrow>' + groups.length + ' koleksiyon · ' + films.length + ' video</div><h1>UP-Verse</h1><p class="definition">Tüm serilerin bir araya geldiği koleksiyon. Bir evren seç, bölümlerini sırayla izle.</p><input type=search placeholder="Film, karakter veya seri ara" aria-label="Katalogda ara"><section>'+grid(covers,true)+'</section>'
  $('input').oninput=e=>{const q=e.target.value.trim().toLocaleLowerCase('tr'),hits=films.filter(x=>[names[x.n],x.title,x.desc,x.tag].join(' ').toLocaleLowerCase('tr').includes(q));$('section').innerHTML=q?hits.length?grid(hits):'Film bulunamadı.':grid(covers,true)}
  }else if(n===2){
  main.innerHTML='<h1>Listem</h1>'+(saved.length?grid(saved.map(byId).filter(Boolean)):'<p>Bir film seçip “Listeme ekle”ye dokun.</p>'+btn('UP-Verse’ü keşfet','go(1)',true))
@@ -84,13 +87,13 @@ function go(n){
  $('#clear').onclick=()=>show('<h2>Geçmiş silinsin mi?</h2><p>Bu cihazdaki izleme konumları ve izlenen bölüm işaretleri silinecek. Listen korunacak.</p>'+btn('Geçmişi sil','forget()',true)+' '+btn('Vazgeç','modal.close()'))
  }
  }else{
- return
+ studio.home()
  }
 }
 function stop(){remember();currentId=null;clearInterval(ticker);if(player?.destroy)player.destroy();player=null}
 function show(html){stop();article.innerHTML=html;modal.showModal();modal.scrollTop=0;$('.hero video')?.pause()}
 function series(n){
- const row=x=>`<button class=row onclick="film('${x.id}')"><img src="${img(x)}" alt=""><span><small>${esc(x.tag)}</small><b>${esc(x.title)}</b>${meter(x)}</span><em>▷</em></button>`
+ const row=x=>`<button class=row onclick="film('${x.id}')"><img src="${img(x)}" alt=""><span><small>${esc(x.tag)}</small><b>${esc(x.title)}</b>${fresh(x)?badge:''}${meter(x)}</span><em>▷</em></button>`
  const g=groups[n],extras=g.filter(x=>x.extra)
  const resume=Object.keys(positions).reverse().map(byId).find(x=>x&&x.n===n&&!x.extra)
  const first=g[0]

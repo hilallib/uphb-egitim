@@ -90,3 +90,11 @@ article img.cover{aspect-ratio:auto;object-fit:contain;max-height:46svh}
 .hero .dots button{flex:1;min-width:0;padding:15px 2px}
 .hero .dots button.active{flex:1.65}
 .hero .dots span{width:100%}
+.originalNote{margin-top:6px;font-size:clamp(13px,2vw,16px);color:#f5e2f1;text-shadow:0 1px 5px #000}
+p.definition{color:#c8c7d6;max-width:58ch;line-height:1.5;margin:0 0 18px;font-size:15px}
+.bar+p.definition{margin-top:-7px}
+.studioLink{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:16px;margin:28px 0;padding:22px;border:1px solid #df90ff55;border-radius:18px;background:linear-gradient(120deg,#20162c,#141430);font-size:14px;color:#ded9eb}
+.studioLink strong{display:block;color:#e3b4ff;font:28px Georgia;margin-bottom:5px}
+.studioLink span:last-child{font-size:26px;color:#e3b4ff}
+.newRelease{display:inline-block;color:#83fff2;font-size:12px;font-weight:600;margin:5px 0 2px}
+.hero h1{overflow-wrap:anywhere}
