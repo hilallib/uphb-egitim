@@ -1,0 +1,33 @@
+name: UP-HB TV YouTube
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */3 * * *'
+permissions:
+  contents: write
+concurrency: uphb-tv-youtube
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/tv/
+            /tv-pilot/katalog.js
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: tv-katalog
+          path: data
+      - name: YouTube listelerini kontrol et
+        run: python3 .github/tv/youtube.py tv-pilot/katalog.js data/bolumler.json
+      - name: Yalnız yeni bölümleri kaydet
+        working-directory: data
+        run: |
+          git add -- bolumler.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'UP-HB TV yeni bölümler'
+          git push origin HEAD:tv-katalog
