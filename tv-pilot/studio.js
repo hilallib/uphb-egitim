@@ -41,7 +41,7 @@ const studio=(()=>{
   if(!leave())return
   const list=drafts()
   main.innerHTML=`<section class="studio"><div class=eyebrow>Öğrenci sineması</div>
-  <h1>UP-<i>Studios</i></h1>
+  <h1><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></h1>
   <p class=definition>Öğrencilerin kendi film kartlarını hazırladığı atölye. Seçkiye yalnızca yönetici onaylı filmler alınır.</p>
   <div class="startfilm"><div><h2>${list.length?'Yeni bir hikâye':'İlk filmin'}</h2>
   <p>Afişini seç, yönetmen notunu yaz ve film kartını önizle.</p>
@@ -133,7 +133,7 @@ const studio=(()=>{
     }
    }
    if(!commit())return
-   show(`<div class="filmPreview"><div class="eyebrow">UP-Studios · Taslak</div>
+   show(`<div class="filmPreview"><div class="eyebrow"><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span> · Taslak</div>
     <div class="posterView">${art(d)}</div><small>${esc(d.genre)}</small>
     <h2>${esc(d.title)}</h2><b>Yönetmen · ${esc(d.author)}</b><p>${esc(d.note||'')}</p>
     <div class=actions><button id=downloadCard class="pill primary">Kartı indir · 9∶16</button><a class=pill target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${youtube(d.url)}">YouTube’da kontrol et ↗</a></div><small id=cardInfo role=status></small>
@@ -172,8 +172,12 @@ async function downloadCard(d){
    g.fillStyle=['#ffffff88','#f3bcff88','#3df8ff66'][i%3]
    g.beginPath();g.arc(x,y,i%4===1?2:1,0,Math.PI*2);g.fill()
   }
-  g.textAlign='center';g.fillStyle='#dfbcff';g.font='bold 42px system-ui'
-  g.fillText('UP-Studios',540,175)
+  g.textAlign='center';g.fillStyle='#67bcff';g.font='750 42px Orbitron, system-ui'
+  g.save()
+  g.textAlign='left'
+  const left=540-g.measureText('UP-Studios').width/2
+  g.fillStyle='#1698fa';g.fillText('UP-',left,175)
+  g.fillStyle='#67bcff';g.fillText('Studios',left+g.measureText('UP-').width,175);g.restore()
   g.strokeStyle='#d6baff77';g.lineWidth=2
   g.beginPath();g.moveTo(110,161);g.lineTo(355,161);g.moveTo(725,161);g.lineTo(970,161);g.stroke()
   const poster=$('.posterView img')

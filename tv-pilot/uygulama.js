@@ -28,7 +28,7 @@ function forget(){
  modal.close();go(2)
 }
 const paths=['M3 10 12 3l9 7v11h-6v-7H9v7H3Z','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-3 5-5 3 3-5Z','M5 3h14v18l-7-5-7 5Z','M3 7h18v14H3ZM3 7V3h18v4M9 3 6 7m9-4-3 4m8-4-3 4M12 11v6m-3-3h6']
-$('nav').innerHTML=['Ana sayfa','UP-Verse','Listem','UP-Studios'].map((l,i)=>`<button onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg>${l}</button>`).join('')
+$('nav').innerHTML=['Ana sayfa','UP-Verse','Listem','UP-Studios'].map((l,i)=>`<button onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg><span class="up-label">${l.replace('UP-','<span class="up-prefix">UP-</span>')}</span></button>`).join('')
 const btn=(label,action,primary=false)=>`<button class="pill ${primary?'primary':''}" onclick="${action}">${label}</button>`
 const poster=x=>'medya/seri/'+groups[x.n][0].id+'.jpg'
 const genre=['Dikey dizi','Kadın filozoflar','Mitoloji','Tarih','Masal','Felsefe','Edebiyat','Belgesel','Anime','Sanat']
@@ -52,8 +52,8 @@ function hero(i){
  const x=featured[index],h=$('.hero')
  h.className="hero art-"+x.n
  h.innerHTML=`<img alt="" src="${poster(x)}">${x.clip&&navigator.onLine&&!paused&&!modal.open?'<video autoplay muted loop playsinline src="'+clip(x)+'"></video>':''}
- <div class=copy><div class=eyebrow>✦ &nbsp; UP-Originals</div><div class="originalNote">Hilal Baktaş imzalı özgün film ve diziler</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
- <div class=dots>${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`
+ <div class=copy><div class=eyebrow><span class="originalsLogo" aria-hidden="true"></span><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></div><div class="originalNote">Hilal Baktaş imzalı özgün film ve diziler</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
+ <div class=dots data-count="${String(index+1).padStart(2,'0')} / ${featured.length}">${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`
  let start
  h.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null
  h.ontouchend=e=>{
@@ -74,13 +74,13 @@ function go(n){
  if(n===0){
  const latest=films.filter(x=>x.added).reverse().sort((a,b)=>b.added-a.added).slice(0,12)
  const recent=Object.keys(positions).reverse().map(byId).filter(Boolean)
- main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2>UP-Verse</h2><button onclick="go(1)">Tümü &nbsp;↗</button></div><p class="definition">Her dizinin dünyasını keşfet, bölümleri sırayla izle.</p>${grid(covers,true,'rail')}${latest.length?'<h2>Yeni Eklenenler</h2>'+grid(latest,false,'rail'):''}<button class="studioLink" onclick="go(3)"><span><strong>UP-Studios</strong>Öğrenci filmleri için afiş ve film kartı atölyesi</span><span aria-hidden="true">↗</span></button><h2>Bu akşam <i>ne izlesem?</i></h2><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div><h2>FelseFemina</h2>${grid(groups[1],false,'rail')}<h2>Tabloların İçine</h2>${grid(groups[9],false,'rail')}`
+ main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h2><button onclick="go(1)">Tümü &nbsp;↗</button></div><p class="definition">Her dizinin dünyasını keşfet, bölümleri sırayla izle.</p>${grid(covers,true,'rail')}${latest.length?'<h2>Yeni Eklenenler</h2>'+grid(latest,false,'rail'):''}<button class="studioLink" onclick="go(3)"><span><strong><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></strong>Öğrenci filmleri için afiş ve film kartı atölyesi</span><span aria-hidden="true">↗</span></button><h2>Bu akşam <i>ne izlesem?</i></h2><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div><h2>FelseFemina</h2>${grid(groups[1],false,'rail')}<h2>Tabloların İçine</h2>${grid(groups[9],false,'rail')}`
  hero(index)
  }else if(n===1){
- main.innerHTML='<div class=eyebrow>' + groups.length + ' koleksiyon · ' + films.length + ' video</div><h1>UP-Verse</h1><p class="definition">Tüm serilerin bir araya geldiği koleksiyon. Bir evren seç, bölümlerini sırayla izle.</p><input type=search placeholder="Film, karakter veya seri ara" aria-label="Katalogda ara"><section>'+grid(covers,true)+'</section>'
+ main.innerHTML='<div class=eyebrow>' + groups.length + ' koleksiyon · ' + films.length + ' video</div><h1><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h1><p class="definition">Tüm serilerin bir araya geldiği koleksiyon. Bir evren seç, bölümlerini sırayla izle.</p><input type=search placeholder="Film, karakter veya seri ara" aria-label="Katalogda ara"><section>'+grid(covers,true)+'</section>'
  $('input').oninput=e=>{const q=e.target.value.trim().toLocaleLowerCase('tr'),hits=films.filter(x=>[names[x.n],x.title,x.desc,x.tag].join(' ').toLocaleLowerCase('tr').includes(q));$('section').innerHTML=q?hits.length?grid(hits):'Film bulunamadı.':grid(covers,true)}
  }else if(n===2){
- main.innerHTML='<h1>Listem</h1>'+(saved.length?grid(saved.map(byId).filter(Boolean)):'<p>Bir film seçip “Listeme ekle”ye dokun.</p>'+btn('UP-Verse’ü keşfet','go(1)',true))
+ main.innerHTML='<h1>Listem</h1>'+(saved.length?grid(saved.map(byId).filter(Boolean)):'<p>Bir film seçip “Listeme ekle”ye dokun.</p>'+btn('<span><span class="up-prefix">UP-</span>Verse’ü keşfet</span>','go(1)',true))
  const history=[...Object.keys(positions).reverse(),...Object.keys(watched).reverse()].map(byId).filter(Boolean)
  if(history.length){
  main.insertAdjacentHTML('beforeend','<div class=bar><h2>İzleme geçmişi</h2><button id="clear">Temizle</button></div>'+grid(history))
@@ -99,7 +99,7 @@ function series(n){
  const first=g[0]
  const target=resume||g.find(x=>!x.extra&&!watched[x.id])||first
  const label=resume?'▶ Devam et · '+stamp(positions[target.id]):target===first?'▶ İlk videoyu izle':'▶ Sıradaki bölüm'
- show(`<div class="seriesTop art-${n}"><img class="scene" src="${poster(g[0])}" alt=""><img class="seal" src="simgeler/marka.svg" alt="UP-HB TV"></div><div class=eyebrow>UP-Verse · ${g.length} video</div><h2>${esc(names[n])}</h2>${btn(label,"film('"+target.id+"',true)",true)}${g.filter(x=>!x.extra).map(row).join('')}${extras.length?'<h3>Ekstralar</h3>'+extras.map(row).join(''):''}`)
+ show(`<div class="seriesTop art-${n}"><img class="scene" src="${poster(g[0])}" alt=""><img class="seal" src="simgeler/marka.svg" alt="UP-HB TV"></div><div class=eyebrow><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span> · ${g.length} video</div><h2>${esc(names[n])}</h2>${btn(label,"film('"+target.id+"',true)",true)}${g.filter(x=>!x.extra).map(row).join('')}${extras.length?'<h3>Ekstralar</h3>'+extras.map(row).join(''):''}`)
 }
 function toggle(id){saved=saved.includes(id)?saved.filter(v=>v!==id):[id,...saved];$('#fav').textContent=save('saved',saved)?saved.includes(id)?'✓ Listemde':'+ Listeme ekle':'Kayıt yapılamadı';if(page===2)go(2)}
 function film(id,play=false){
