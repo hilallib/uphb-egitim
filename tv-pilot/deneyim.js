@@ -11,28 +11,72 @@ window.tvTools=(()=>{
  const settingsIcon='<circle cx="12" cy="12" r="8"/><path d="M8 10h8M8 14h8M10 8v4m4 0v4"/>'
  const topButton=(a,label,d)=>`<button data-fx="${a}" aria-label="${label}"><svg viewBox="0 0 24 24">${d}</svg></button>`
  $('#search').insertAdjacentHTML('afterend',topButton('news','Bildirimler',bell)+topButton('settings','Ayarlar',settingsIcon))
+ // Mechanical shutter, intermittent film pull and the return of the claw.
+ // Ribbon starts at 320 ms in Tasarim/acilis.css.
+ function projector(rate){
+  const a=new Float32Array(Math.ceil(rate*1.85))
+  let seed=7129
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2147483648-1)
+  const wave=p=>Math.sin(p*2*Math.PI)
+  function knock(at,gain,pitch,decay){
+   const start=Math.round(at*rate)
+   let mid=0,bass=0
+   for(let j=0;j<rate*.11&&start+j<a.length;j++){
+    const t=j/rate,w=rand()
+    mid+=.52*(w-mid);bass+=.084*(mid-bass)
+    const hit=(mid-bass)*Math.exp(-t/(decay*.53))
+    const ring=(.21*wave(t*pitch)+.12*wave(t*pitch*2.63)+.09*wave(t*pitch*4.29)+.75*bass)*Math.exp(-t/decay)
+    a[start+j]+=gain*(hit+ring)*Math.min(1,j/6)
+   }
+  }
+  knock(.215,.53,238,.018)
+  knock(.247,.34,415,.012)
+  let motor=0,air=0,low=0
+  for(let j=0;j<a.length;j++){
+   const t=j/rate,x=Math.max(0,t-.215)
+   const speed=(1-.64*Math.exp(-x*10))*Math.exp(-Math.max(0,t-1.19)*4)
+   motor+=speed*48/rate
+   const amp=(1-Math.exp(-x*18))*Math.exp(-Math.max(0,t-1.14)*7)
+   air+=.32*(rand()-air);low+=.062*(air-low)
+   a[j]+=amp*(.044*wave(motor*2)+.034*wave(motor*4)+.015*wave(motor*9)+.19*low+.05*air)*(.88+.12*wave(motor/2))
+  }
+  for(let t=.32,n=0;t<1.31;n++){
+   const speed=1-.42*Math.exp(-n*.5)-Math.max(0,t-1.09)*1.9
+   const level=(.34+.042*rand())*(n%4===0?1.24:1)*Math.min(1,(1.38-t)*4)
+   knock(t,level,465+rand()*38,.008)
+   knock(t+.011/speed,level*.54,1060+rand()*82,.005)
+   knock(t+.026/speed,level*.45,294+rand()*15,.009)
+   t+=(1+.022*rand())/(24*speed)
+  }
+  knock(1.33,.31,244,.019)
+  knock(1.354,.16,590,.012)
+  for(let j=0;j<a.length;j++){
+   a[j]=.83*Math.tanh(1.48*(a[j]+.14*(a[j-Math.round(.031*rate)]||0)+.08*(a[j-Math.round(.057*rate)]||0)))
+  }
+  return a
+ }
+ let machine
  function sound(){
   try{
-   const ac=new AudioContext()
-   ac.resume().catch(()=>{})
-   for(const [i,hz] of [293.66,440,659.25,880].entries()){
-    const start=ac.currentTime+[.02,.19,.43,.82][i]
-    for(const [mult,level] of [[1,.076],[2,.015],[3,.006]]){
-     const tone=ac.createOscillator(),g=ac.createGain()
-     tone.frequency.value=hz*mult
-     g.gain.setValueAtTime(.0001,start)
-     g.gain.exponentialRampToValueAtTime(level,start+.016)
-     g.gain.exponentialRampToValueAtTime(.0001,start+.73)
-     tone.connect(g);g.connect(ac.destination);tone.start(start);tone.stop(start+.75)
-    }
-   }
-   setTimeout(()=>ac.close().catch(()=>{}),1950)
+   if(machine)machine.close().catch(()=>{})
+   const ac=machine=new AudioContext()
+   const pcm=projector(ac.sampleRate),buf=ac.createBuffer(1,pcm.length,ac.sampleRate)
+   buf.copyToChannel(pcm,0)
+   const src=ac.createBufferSource()
+   src.buffer=buf;src.connect(ac.destination)
+   const release=()=>{if(machine===ac){machine=null;ac.close().catch(()=>{})}}
+   src.onended=release
+   ac.resume().catch(release)
+   src.start()
+   setTimeout(release,2200)
   }catch{status(t('Bu tarayıcıda ses başlatılamadı.','Sound unavailable.'))}
  }
  function replay(){
   if(modal.open)modal.close()
   const intro=$('#intro')
   intro.querySelector('button')?.remove()
+  intro.hidden=false
+  themeAudio.pause()
   intro.classList.remove('fx-replay')
   void intro.offsetWidth
   intro.classList.add('fx-replay')
@@ -44,9 +88,9 @@ window.tvTools=(()=>{
   else{
    const intro=$('#intro')
    intro.removeAttribute('aria-hidden')
-   intro.insertAdjacentHTML('beforeend',action('replay',t('♫　Sesli başlat','♫　Play with sound')))
+   intro.insertAdjacentHTML('beforeend',action('replay',t('▶　Projektör sesiyle başlat','▶　Start with projector sound')))
    const play=intro.querySelector('button')
-   play.onclick=()=>play.remove()
+   play.onclick=()=>play.blur()
    intro.addEventListener('animationend',e=>{if(e.target===intro)play.remove()})
   }
  }
@@ -69,9 +113,9 @@ window.tvTools=(()=>{
    <h3>${t('İzleme','Playback')}</h3>
    ${toggle('next','Sonraki bölümü otomatik oynat','Autoplay next episode',prefs.next)}
    ${toggle('motion','Hareketli önizlemeler','Motion previews',!paused)}
-   ${toggle('sound','Açılış sesi','Launch sound',prefs.sound)}
+   ${toggle('sound','Projektör sesi','Projector sound',prefs.sound)}
    <p class="fx-note">${t('Otomatik ses için tarayıcı izni gerekebilir.','Your browser may limit autoplay with sound.')}</p>
-   ${action('replay',t('♫　Sesli açılışı dene','♫　Play intro with sound'))}
+   ${action('replay',t('▶　Projektörlü açılışı dene','▶　Try projector intro'))}
    <h3>${t('Bildirimler ve gizlilik','Notifications and privacy')}</h3>
    ${toggle('news','Uygulama içi bildirimler','In-app notifications',prefs.news)}
    ${action('blocked',t('Engellenenler','Blocked accounts')+'　'+Number(prefs.blocked))}
