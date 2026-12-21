@@ -43,7 +43,7 @@ const paths=['M3 10 12 3l9 7v11h-6v-7H9v7H3Z','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 1
 $('nav').innerHTML=['Ana sayfa','UP-Verse','Listem','UP-Studios'].map((l,i)=>`<button onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg><span class="up-label">${l.replace('UP-','<span class="up-prefix">UP-</span>')}</span></button>`).join('')
 const btn=(label,action,primary=false)=>`<button class="pill ${primary?'primary':''}" onclick="${action}">${label}</button>`
 const poster=x=>'medya/seri/'+mediaName(groups[x.n][0])+'.jpg'
-const genre=['Dikey dizi','Kadın filozoflar','Mitoloji','Tarih','Masal','Felsefe','Edebiyat','Belgesel','Anime','Sanat']
+const genre=['Dikey dizi','Kadın filozoflar','Mitoloji','Tarih','Masal','Felsefe','Edebiyat','Belgesel','Anime','Sanat','Bilim tarihi']
 const publishedRecently=x=>Number.isFinite(x.published)&&x.published<=Date.now()&&Date.now()-x.published<30*86400000
 const newReleases=()=>films.filter(publishedRecently).sort((a,b)=>b.published-a.published).slice(0,12)
 const fresh=x=>publishedRecently(x)&&!watched[x.id]
@@ -152,8 +152,8 @@ const card=(x,isSeries=false)=>{
  return `<button ${data} class="card episode" onclick="film('${x.id}')"><span class=still>${hint}<img loading=lazy src="${img(x)}" alt=""></span><b>${esc(x.title)}</b>${fresh(x)?badge:''}<small>${esc(names[x.n])}</small>${meter(x)}</button>`
 }
 const grid=(arr,s=false,cls='grid')=>`<div class="${cls}">${arr.map(x=>card(x,s)).join('')}</div>`
-const covers=[1,3,4,0,2,5,6,7,8,9].map(n=>groups[n][0])
-const featured=[...new Set([0,1,4,3,2,...groups.keys()])]
+const covers=[10,1,3,4,0,2,5,6,7,8,9].map(n=>groups[n][0])
+const featured=[...new Set([10,0,1,4,3,2,...groups.keys()])]
  .filter(n=>groups[n]?.length)
  .map(n=>n===3?groups[n].at(-1):groups[n][0])
 function hero(i){
@@ -195,7 +195,7 @@ function go(n){
  if(n===0){
  const latest=newReleases()
  const recent=Object.keys(positions).reverse().map(byId).filter(Boolean)
- main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h2><button onclick="go(1)">Tümü &nbsp;↗</button></div><p class="definition">Her dizinin dünyasını keşfet, bölümleri sırayla izle.</p>${grid(covers,true,'rail')}${weeklyShelf()}${latest.length?'<h2>Yeni Eklenenler</h2>'+grid(latest,false,'rail'):''}${backstageShelf()}<button class="studioLink"  onclick="go(3)"><span><strong><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></strong>Öğrenci filmleri için afiş ve film kartı atölyesi</span><span aria-hidden="true">↗</span></button><h2>Bu akşam <i>ne izlesem?</i></h2><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div>${[1,9,6,0].map(n=>'<h2>'+esc(names[n])+'</h2>'+grid([...groups[n].filter(x=>!x.extra),...groups[n].filter(x=>x.extra)],false,'rail')).join('')}`
+ main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h2><button onclick="go(1)">Tümü &nbsp;↗</button></div><p class="definition">Her dizinin dünyasını keşfet, bölümleri sırayla izle.</p>${grid(covers,true,'rail')}${weeklyShelf()}${latest.length?'<h2>Yeni Eklenenler</h2>'+grid(latest,false,'rail'):''}${backstageShelf()}<button class="studioLink"  onclick="go(3)"><span><strong><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></strong>Öğrenci filmleri için afiş ve film kartı atölyesi</span><span aria-hidden="true">↗</span></button><h2>Bu akşam <i>ne izlesem?</i></h2><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div>${[10,1,9,6,0].map(n=>'<h2>'+esc(names[n])+'</h2>'+grid([...groups[n].filter(x=>!x.extra),...groups[n].filter(x=>x.extra)],false,'rail')).join('')}`
  hero(index)
  }else if(n===1){
  main.innerHTML='<div class=eyebrow>' + groups.length + ' koleksiyon · ' + films.length + ' video</div><h1><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h1><p class="definition">Bir karakter seç, yer aldığı dizileri ve bölümleri keşfet.</p><input type=search placeholder="Film, karakter veya seri ara" aria-label="Katalogda ara"><section id="verse-results"></section>'
@@ -226,7 +226,8 @@ const worlds=[
  ['#ffbf88','Evden hikâyeler','Karakterlerimin hikâyeleri üzerinde çalışırken bir bakıyorum, bilgisayardan çıkıp evime gelmişler. Biri kahvemi içiyor, diğeri eski dosyalarını arıyor. Bu evde hikâyeyi kim yazıyor?','Konuklar'],
  ['#ffb6e4','Müzik ve felsefe','Bir kuş kemiğinden çıkan sesle bir demircinin çekici arasında nasıl bir bağ var? Sesin müziğe dönüştüğü anların izini sür.','Dinleme',[['İlk çalgının peşinde',1],['Ritmin matematiği',2],['Müziğin felsefesi',0]]],
  ['#adcbff','Kodlama · Anime','Bir kermes, bir ramen standı ve tarif bekleyen Robot Şef. Hypatia’nın mutfakta başlayan işi algoritmalardan Python’a uzanıyor.','Hypatia'],
- ['#aee6b9','Sanat tarihi','Mona Lisa’nın bakışını takip et, sonra Yıldızlı Gece’nin göğüne çık. Her tablonun çerçevesi başka bir sahneye açılıyor.','Konuklar']
+ ['#aee6b9','Sanat tarihi','Mona Lisa’nın bakışını takip et, sonra Yıldızlı Gece’nin göğüne çık. Her tablonun çerçevesi başka bir sahneye açılıyor.','Konuklar'],
+ ['#83dbff','Bilim tarihi','11 yaşındaki Uzay, bilim tarihini değiştiren anlara tanıklık ediyor. İlk durağı Galileo’nun teleskobu. İngilizce seslendirme, Türkçe altyazı.','Gözlem defteri',[['Ay’ın yüzeyinde hangi ayrıntıları görebiliyorsun?',0]]]
 ]
 const visitors=[
  ['Hilde',[0],1],['Hypatia',[1,8],0],['Sofi',[5],0],['İnci Küpeli Kız',[9],2],['Sor Juana',[1],13]

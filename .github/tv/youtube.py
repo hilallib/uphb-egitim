@@ -12,6 +12,8 @@ def entries(raw,playlist,series):
   raise ValueError('Unexpected feed')
  for el in root.findall('{*}entry'):
   vid=el.findtext('{*}videoId','')
+  # Withdrawn upload of Galileo 01. YouTube still returns it alongside its replacement.
+  if vid=='O0MwqUs6vHM':continue
   title=' '.join(el.findtext('{*}title','').split())
   clean=re.sub('[^a-z]','',unicodedata.normalize('NFKD',title).lower())
   if (el.findtext('{*}channelId')!=CHANNEL or not re.fullmatch('[a-zA-Z0-9_-]{11}',vid)

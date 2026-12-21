@@ -13,7 +13,7 @@ const updates=(()=>{
  const displayTitle=x=>{
   const title=x.title.replace(/\s*#shorts\b/gi,'').trim()
   const parts=title.split(/\s+\|\s+/)
-  if(parts.length>1 && parts.at(-1).replace(/\s*#\d+$/,'').trim()===x.series)parts.pop()
+  if(parts.length>1 && parts.at(-1).replace(/\s*#?\d+$/,'').trim()===x.series)parts.pop()
   return (parts.join(' | ')||x.title).slice(0,200)
  }
  const source='https://raw.githubusercontent.com/hilallib/uphb-egitim/tv-katalog/bolumler.json'
