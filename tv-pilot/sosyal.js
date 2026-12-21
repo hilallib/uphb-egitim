@@ -153,7 +153,7 @@ const sosyal=(()=>{
   oldGo(n)
   if(n===1&&!$('.c-goto'))$('main input')?.insertAdjacentHTML('beforebegin','<button class="c-goto" data-tab="kesfet"><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span> · Yönetmenleri keşfet ↗</button>')
  }
- film=function(id,play=false,guest=false,person=null,auto=false){
+ film=function(id,play=false,guest=false,person=null,auto=play){
   id=libraryId(id)
   oldFilm(id,play,guest,person,auto)
   if($('#fav'))$('#fav').parentElement.insertAdjacentHTML('afterend','<div class=c-person>'+creator()+heart(id)+'</div>')

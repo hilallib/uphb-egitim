@@ -458,7 +458,7 @@ function series(n,tab=0){
  }
 }
 function toggle(id){saved=saved.includes(id)?saved.filter(v=>v!==id):[id,...saved];$('#fav').textContent=save('saved',saved)?saved.includes(id)?'✓ Listemde':'+ Listeme ekle':'Kayıt yapılamadı';if(page===2)go(2)}
-function film(id,play=false,guest=false,person=null,auto=false){
+function film(id,play=false,guest=false,person=null,auto=play){
  id=libraryId(id)
  window.tvTools?.visit(page,'film',[id,false,guest,person])
  const x=byId(id),g=person!==null?roles(cast[person]):guest!==false?visits(guest):groups[x.n].filter(y=>y.extra===x.extra),next=g[g.indexOf(x)+1],isFile=x.source.kind==='file',url=isFile?x.source.url:'https://www.youtube.com/watch?v='+x.source.videoId
