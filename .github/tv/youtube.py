@@ -1,5 +1,5 @@
 """Sync only the Academy channel's allowlisted public series feeds."""
-import json, re, subprocess, sys, unicodedata
+import uuid,json, re, subprocess, sys, unicodedata
 from datetime import datetime,timezone
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -40,7 +40,7 @@ def sync(base,out,fixtures=None):
     seen.add(row['id']);fresh.append(row)
  if len(failed)==sum(map(len,SOURCES.values())):raise RuntimeError('All feeds unavailable')
  now=datetime.now(timezone.utc).isoformat()
- items.extend(dict(v,added=now) for v in sorted(fresh,key=lambda v:v['published']))
+ items.extend(dict(v,added=now,contentId="up-"+uuid.uuid4().hex) for v in sorted(fresh,key=lambda v:v['published']))
  out.write_text(json.dumps(items,ensure_ascii=False,indent=2)+'\n')
  print('Added',len(fresh),'Total',len(items),'Failed feeds',len(failed))
  if failed:print('::warning::Unavailable playlists '+','.join(failed))

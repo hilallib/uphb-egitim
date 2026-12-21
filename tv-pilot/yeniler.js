@@ -1,10 +1,20 @@
+// Keep asset names and legacy storage aliases separate from playback and library IDs.
+const libraryIds=new Map()
+function libraryItem(item){
+ const asset=item.id
+ const id=/^up-[a-f0-9]{32}$/.test(item.contentId)?item.contentId:'import-'+asset
+ libraryIds.set(asset,id)
+ return {...item,id,asset,source:item.source||{kind:'youtube',videoId:asset}}
+}
+for(const [name,items] of Object.entries(catalog))catalog[name]=items.map(libraryItem)
+const libraryId=id=>libraryIds.get(id)||id
 // The bundled catalog remains usable offline. Only merge known series and valid video IDs.
 const updates=(()=>{
  const source='https://raw.githubusercontent.com/hilallib/uphb-egitim/tv-katalog/bolumler.json'
  const key='uphbtv-releases-v1'
  function merge(list){
   if(!Array.isArray(list))return false
-  const known=new Set(Object.values(catalog).flat().map(x=>x.id))
+  const known=new Set(Object.values(catalog).flat().map(x=>x.asset))
   let changed=false
   for(const x of list){
    if(!x||typeof x.id!=='string'||!/^[a-zA-Z0-9_-]{11}$/.test(x.id)||known.has(x.id)||
@@ -12,7 +22,8 @@ const updates=(()=>{
     !x.title.trim()||/another[\W_]*r{0,1}oom/i.test(x.title)||!Number.isFinite(Date.parse(x.added)))continue
    const n=Object.keys(catalog).indexOf(x.series)
    const item={n,id:x.id,title:x.title.slice(0,200),tag:'YouTube · '+new Date(x.published).toLocaleDateString('tr-TR'),desc:'',extra:false,clip:false,added:Date.parse(x.added)}
-   catalog[x.series].push(item)
+   if(Object.values(catalog).some(g=>g.some(y=>y.id===x.contentId)))continue
+   catalog[x.series].push(libraryItem({...item,contentId:x.contentId}))
    known.add(x.id);changed=true
   }
   return changed

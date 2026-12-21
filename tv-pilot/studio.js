@@ -153,7 +153,7 @@ const studio=(()=>{
   paint()
  }
  window.addEventListener('pagehide',()=>{if(editor?.dirty)editor.commit()})
- return {home,leave}
+ return {home,leave,drafts,art}
 })()
 
 // Yerel kart çıktısı. Bağlantı, video kimliği ve yönetmen notu görsele eklenmez.

@@ -1,11 +1,20 @@
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),article=$('article'),names=Object.keys(catalog)
-const groups=Object.values(catalog),films=groups.flatMap((g,n)=>g.map(x=>Object.assign(x,{n}))),byId=id=>films.find(x=>x.id===id)
+const groups=Object.values(catalog),films=groups.flatMap((g,n)=>g.map(x=>Object.assign(x,{n}))),byId=id=>films.find(x=>x.id===libraryId(id))
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-const img=x=>x.added?'https://i.ytimg.com/vi/'+x.id+'/hqdefault.jpg':'medya/'+x.id+'.jpg',clip=x=>'medya/'+x.id+'.mp4'
+const img=x=>x.added?'https://i.ytimg.com/vi/'+x.asset+'/hqdefault.jpg':'medya/'+x.asset+'.jpg',clip=x=>'medya/'+x.asset+'.mp4'
 function read(k,d){try{return JSON.parse(localStorage.getItem('uphbtv-pilot-'+k))??d}catch{return d}}
 function save(k,d){try{localStorage.setItem('uphbtv-pilot-'+k,JSON.stringify(d));return true}catch{return false}}
 let saved=read('saved',[]),paused=matchMedia('(prefers-reduced-motion: reduce)').matches,page=0,index=0,timer,player,positions=read('positions',{}),ticker
 let currentId,watched=read('watched',{}),lengths=read('lengths',{})
+// Idempotent migration. Keep unavailable titles for later feed merges.
+saved=[...new Set(saved.map(libraryId))]
+save('saved',saved)
+for(const [key,values] of Object.entries({positions,watched,lengths})){
+ const entries=Object.entries(values)
+ for(const [id] of entries)delete values[id]
+ for(const [id,value] of entries)values[libraryId(id)]=value
+ save(key,values)
+}
 const stamp=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 function meter(x){
  const t=positions[x.id],d=lengths[x.id]
@@ -30,7 +39,7 @@ function forget(){
 const paths=['M3 10 12 3l9 7v11h-6v-7H9v7H3Z','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-3 5-5 3 3-5Z','M5 3h14v18l-7-5-7 5Z','M3 7h18v14H3ZM3 7V3h18v4M9 3 6 7m9-4-3 4m8-4-3 4M12 11v6m-3-3h6']
 $('nav').innerHTML=['Ana sayfa','UP-Verse','Listem','UP-Studios'].map((l,i)=>`<button onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg><span class="up-label">${l.replace('UP-','<span class="up-prefix">UP-</span>')}</span></button>`).join('')
 const btn=(label,action,primary=false)=>`<button class="pill ${primary?'primary':''}" onclick="${action}">${label}</button>`
-const poster=x=>'medya/seri/'+groups[x.n][0].id+'.jpg'
+const poster=x=>'medya/seri/'+groups[x.n][0].asset+'.jpg'
 const genre=['Dikey dizi','Kadın filozoflar','Mitoloji','Tarih','Masal','Felsefe','Edebiyat','Belgesel','Anime','Sanat']
 const fresh=x=>x.added&&Date.now()-x.added<30*86400000&&!watched[x.id]
 const badge='<span class="newRelease">Yeni bölüm</span>'
@@ -172,13 +181,15 @@ function go(n){
  if(n===0){
  const latest=films.filter(x=>x.added).reverse().sort((a,b)=>b.added-a.added).slice(0,12)
  const recent=Object.keys(positions).reverse().map(byId).filter(Boolean)
- main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h2><button onclick="go(1)">Tümü &nbsp;↗</button></div><p class="definition">Her dizinin dünyasını keşfet, bölümleri sırayla izle.</p>${grid(covers,true,'rail')}${latest.length?'<h2>Yeni Eklenenler</h2>'+grid(latest,false,'rail'):''}<button class="studioLink" onclick="go(3)"><span><strong><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></strong>Öğrenci filmleri için afiş ve film kartı atölyesi</span><span aria-hidden="true">↗</span></button><h2>Bu akşam <i>ne izlesem?</i></h2><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div>${[1,9,6,0].map(n=>'<h2>'+esc(names[n])+'</h2>'+grid([...groups[n].filter(x=>!x.extra),...groups[n].filter(x=>x.extra)],false,'rail')).join('')}`
+ main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h2><button onclick="go(1)">Tümü &nbsp;↗</button></div><p class="definition">Her dizinin dünyasını keşfet, bölümleri sırayla izle.</p>${grid(covers,true,'rail')}${weeklyShelf()}${latest.length?'<h2>Yeni Eklenenler</h2>'+grid(latest,false,'rail'):''}${backstageShelf()}<button class="studioLink"  onclick="go(3)"><span><strong><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></strong>Öğrenci filmleri için afiş ve film kartı atölyesi</span><span aria-hidden="true">↗</span></button><h2>Bu akşam <i>ne izlesem?</i></h2><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div>${[1,9,6,0].map(n=>'<h2>'+esc(names[n])+'</h2>'+grid([...groups[n].filter(x=>!x.extra),...groups[n].filter(x=>x.extra)],false,'rail')).join('')}`
  hero(index)
  }else if(n===1){
- main.innerHTML='<div class=eyebrow>' + groups.length + ' koleksiyon · ' + films.length + ' video</div><h1><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h1><p class="definition">Tüm serilerin bir araya geldiği koleksiyon. Bir evren seç, bölümlerini sırayla izle.</p><input type=search placeholder="Film, karakter veya seri ara" aria-label="Katalogda ara"><section>'+grid(covers,true)+'</section>'
- $('input').oninput=e=>{const q=e.target.value.trim().toLocaleLowerCase('tr'),hits=films.filter(x=>[names[x.n],x.title,x.desc,x.tag].join(' ').toLocaleLowerCase('tr').includes(q));$('section').innerHTML=q?hits.length?grid(hits):'Film bulunamadı.':grid(covers,true)}
+ main.innerHTML='<div class=eyebrow>' + groups.length + ' koleksiyon · ' + films.length + ' video</div><h1><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h1><p class="definition">Bir karakter seç, yer aldığı dizileri ve bölümleri keşfet.</p><input type=search placeholder="Film, karakter veya seri ara" aria-label="Katalogda ara"><section id="verse-results"></section>'
+ $('input').oninput=e=>searchVerse(e.target.value)
+ searchVerse('')
  }else if(n===2){
  main.innerHTML='<h1>Listem</h1>'+(saved.length?grid(saved.map(byId).filter(Boolean)):'<p>Bir film seçip “Listeme ekle”ye dokun.</p>'+btn('<span><span class="up-prefix">UP-</span>Verse’ü keşfet</span>','go(1)',true))
+ main.insertAdjacentHTML('beforeend',castRail(stars.map(k=>cast.find(c=>c.key===k)).filter(Boolean),'Favori karakterler'))
  const history=[...Object.keys(positions).reverse(),...Object.keys(watched).reverse()].map(byId).filter(Boolean)
  if(history.length){
  main.insertAdjacentHTML('beforeend','<div class=bar><h2>İzleme geçmişi</h2><button id="clear">Temizle</button></div>'+grid(history))
@@ -188,31 +199,303 @@ function go(n){
  studio.home()
  }
 }
-function stop(){remember();currentId=null;clearInterval(ticker);if(player?.destroy)player.destroy();player=null}
+function stop(){window.tvTools?.cancelNext();remember();currentId=null;clearInterval(ticker);if(player?.destroy)player.destroy();player=null}
 function show(html){stopCard();themeAudio.pause();stop();article.innerHTML=html;modal.showModal();modal.scrollTop=0;$('.hero video')?.pause()}
-function series(n){
- const row=x=>`<button class=row onclick="film('${x.id}')"><img src="${img(x)}" alt=""><span><small>${esc(x.tag)}</small><b>${esc(x.title)}</b>${fresh(x)?badge:''}${meter(x)}</span><em>▷</em></button>`
- const g=groups[n],extras=g.filter(x=>x.extra)
+const worlds=[
+ ['#ffde65','Bodrum · Dikey dizi','Saat 04.07. Bodrum’da bir avluda, müzik kutusu valsin son notasından hemen önce susar. Hilde, eksik notanın peşine düşer.','Hilde'],
+ ['#efb4ff','Kadın filozoflar','Hypatia’dan Sor Juana’ya, kadın filozoflar kendi çağlarının sorularıyla karşımıza çıkıyor. Bir düşünceyi savunmanın bedeli neydi?','Konuklar'],
+ ['#91dfff','Yaratılış öyküleri','Yunan mitlerinde önce Khaos vardı. Kuzeyde ise iki dünya arasında uçsuz bucaksız bir boşluk. Aynı sorunun peşinde iki anlatıya yolculuk.','Kökenler',[['Yunan anlatısı',0],['İskandinav anlatısı',1]]],
+ ['#ffbe82','Tarihe tanıklık','Paris’te ışıklar sönüyor. Perdedeki işçiler birden yürümeye başlıyor. Tarihin yön değiştirdiği anlara, kalabalığın içinden bak.','Sinema',[['Paris’te ilk gösterim',0],['Pera’da sinema',10]]],
+ ['#ffb9b0','İstanbul masalları','Pera’ya kar yağarken küçük bir kız kibrit yakıyor. Bildiğin masallar İstanbul’un sokaklarında yeniden başlıyor.','İstanbul',[['Karlı bir akşam',0],['Boğaz’da bir kule',4]]],
+ ['#94eadc','Çocuklar için felsefe','Sofi elinde feneriyle Antik Milet’e varıyor. Thales’ten Platon’a, sorduğu her soru yeni bir yol aydınlatıyor.','Sofi'],
+ ['#ffbf88','Evden hikâyeler','Karakterlerimin hikâyeleri üzerinde çalışırken bir bakıyorum, bilgisayardan çıkıp evime gelmişler. Biri kahvemi içiyor, diğeri eski dosyalarını arıyor. Bu evde hikâyeyi kim yazıyor?','Konuklar'],
+ ['#ffb6e4','Müzik ve felsefe','Bir kuş kemiğinden çıkan sesle bir demircinin çekici arasında nasıl bir bağ var? Sesin müziğe dönüştüğü anların izini sür.','Dinleme',[['İlk çalgının peşinde',1],['Ritmin matematiği',2],['Müziğin felsefesi',0]]],
+ ['#adcbff','Kodlama · Anime','Bir kermes, bir ramen standı ve tarif bekleyen Robot Şef. Hypatia’nın mutfakta başlayan işi algoritmalardan Python’a uzanıyor.','Hypatia'],
+ ['#aee6b9','Sanat tarihi','Mona Lisa’nın bakışını takip et, sonra Yıldızlı Gece’nin göğüne çık. Her tablonun çerçevesi başka bir sahneye açılıyor.','Konuklar']
+]
+const visitors=[
+ ['Hilde',[0],1],['Hypatia',[1,8],0],['Sofi',[5],0],['İnci Küpeli Kız',[9],2],['Sor Juana',[1],13]
+]
+const visitorFor=x=>visitors.find(([name])=>x.n===6&&x.tag.split(' · ').includes('Konuk: '+name))
+const visits=n=>groups[6].filter(x=>visitorFor(x)?.[1].includes(n))
+const seriesLink=n=>`<button class="world-link" onclick="series(${n})">${esc(names[n])} <span>↗</span></button>`
+const cast=[
+ ['hilde','#ffe083','Eksik notanın peşinde','Hilde, Bodrum’da bir müzik kutusunun sırrını arıyor. Yazarın evindeyse çok daha acil bir işi var. Yarım kalmış hikâyesini çöp sepetinden kurtarmalı.'],
+ ['hypatia','#ff9cd4','Sayıların dili','FelseFemina’da İskenderiyeli düşünürle tanış. Sıfırdan Bire’de aynı adı taşıyan genç Hypatia, Robot Şef’e ramen yapmayı öğretiyor. Yazarın Masası’nda ise montajın yetişme ihtimalini hesaplıyor.'],
+ ['sofi','#6deee1','Fenerli gezgin','Sofi fenerini alıp Thales, Platon ve Aristoteles’in izini sürüyor. Yazarın evine geldiğinde de soruları bitmiyor. Kahve neden bu kadar yavaş?'],
+ ['inci','#a8cfff','Tek bir bakış','Tabloların İçine’de omzunun üzerinden bize bakıyor. Yazarın evinde ise kusursuz bir kapak fotoğrafı için tek bir pozun yettiğini gösteriyor.'],
+ ['juana','#e0b4ff','Mutfağı okuyan şair','Sor Juana Inés de la Cruz’un kitaplarla kurduğu bağ FelseFemina’dan yazarın mutfağına uzanıyor. Karnıyarık hazırlığı, öğrenmenin yolları üzerine bir sohbete dönüşüyor.']
+].map(([key,color,tag,bio],i)=>({key,color,tag,bio,i,name:visitors[i][0],home:visitors[i][1],src:'medya/portre/'+key}))
+let stars=read('favorite-characters',[])
+const inCast=(c,x)=>visitorFor(x)===visitors[c.i]||c.home.includes(x.n)&&
+ (x.n===1||x.n===9?x.title.startsWith(c.name):!x.added||x.title.includes(c.name))
+const roles=c=>[...c.home,6].flatMap(n=>groups[n].filter(x=>inCast(c,x)))
+function starButton(c){
+ return `<button class="cast-heart" data-star="${c.key}" aria-label="${c.name} favorisi" aria-pressed="${stars.includes(c.key)}" onclick="toggleStar(${c.i})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-2 6 6-1 12 6c6-7 14 0 9 6Z"/></svg></button>`
+}
+function toggleStar(i){
+ const {key}=cast[i],next=stars.includes(key)?stars.filter(k=>k!==key):[key,...stars]
+ if(!save('favorite-characters',next)){alert('Favori bu cihaza kaydedilemedi.');return}
+ stars=next
+ document.querySelectorAll('[data-star="'+key+'"]').forEach(b=>b.setAttribute('aria-pressed',String(stars.includes(key))))
+ if(page===2&&!modal.open)go(2)
+}
+function castRail(items,title='Karakterler'){
+ if(!items.length)return ''
+ return `<div class="cast-head"><h2>${title}</h2><small>${items.length}</small></div><div class="rail cast-rail">${items.map(c=>`
+ <div class="cast-tile" style="--tone:${c.color}">
+ <button class="card cast-open" data-preview="${c.src}.mp4" onclick="character(${c.i})">
+ <span class="poster"><img class="scene" src="${c.src}.jpg" alt=""><span class="sample" title="Sessiz önizleme"></span>
+ <span class="cast-name">${c.name}</span></span>
+ <small>${c.home.length+1} dizi · ${roles(c).length} video</small></button>${starButton(c)}</div>`).join('')}</div>`
+}
+function character(i){
+ const c=cast[i]
+ const parts=[...c.home,6].map(n=>{
+  const items=groups[n].filter(x=>inCast(c,x))
+  return `<div class="cast-part">${seriesLink(n)}${items.map(x=>`<button class="row" onclick="film('${x.id}',false,false,${i})"><img src="${img(x)}" alt=""><span><small>${esc(x.tag)}</small><b>${esc(x.title)}</b>${meter(x)}</span><em>▷</em></button>`).join('')}</div>`
+ }).join('')
+ show(`<div class="cast-profile" style="--gold:${c.color}">
+ <div class="cast-cover"><img src="${c.src}.jpg" alt="">
+ ${paused||!navigator.onLine||navigator.connection?.saveData?'':'<video muted autoplay loop playsinline src="'+c.src+'.mp4"></video>'}
+ <div class="cast-title"><div class="eyebrow"><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></div><h2>${c.name}</h2><strong>${c.tag}</strong></div>${starButton(c)}</div>
+ <p>${c.bio}</p><div class="cast-head"><h3>Yer aldığı yapımlar</h3><small>${roles(c).length} video</small></div>${parts}
+ <h3>Yazarın Masası’nın diğer konukları</h3><div class="cast-friends">${cast.filter(o=>o!==c).map(o=>`<button onclick="character(${o.i})"><img src="${o.src}.jpg" alt="">${o.name}</button>`).join('')}</div></div>`)
+ window.tvTools?.characterActions(c)
+ const v=$('.cast-cover video')
+ if(v){v.onplaying=()=>v.classList.add('playing');v.onerror=()=>v.remove()}
+}
+function searchVerse(value){
+ stopCard()
+ const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i')
+ const q=fold(value.trim()),people=cast.filter(c=>fold(c.name).includes(q))
+ const results=q?films.filter(x=>fold([names[x.n],x.title,x.desc,x.tag].join(' ')).includes(q)||people.some(c=>inCast(c,x))):covers
+ $('#verse-results').innerHTML=castRail(people)+(results.length?'<h2>'+(q?'Yapımlar':'Diziler')+'</h2>'+grid(results,!q):'<p>Sonuç bulunamadı.</p>')
+}
+// Production excerpts linked by permanent episode ID.
+const backstage=[
+ ['up-77438a3395124412a168032438c1d045','Ekrandan salona','Kurgu',5,[
+  [4,'Çerçeveden ilk adım','Gözünü dizüstü bilgisayardan ayırma. Kamera sabit dururken İnci Küpeli Kız tablonun sınırını aşıyor.'],
+  [5,'Bir anda oda boyunda','Arkadaki kitaplığı ölçü olarak kullan. Kız büyürken raflar aynı yerde kalıyor. Kurguda bu iki geçiş planı 1,3 kat hızlandırıldı.'],
+  [6,'İlk poz','Yeni açıya geçerken ilk 0,8 saniyelik bekleme kesildi. Şimdi Hilal’in bakışının bizi nasıl konuğa yönelttiğine dikkat et.']
+ ]],
+ ['up-1cc4fbd836174167804e997fa732aa1d','Çizimden çamlığa','Storyboard',2,[
+  [1,'Önce bütün sayfa','Solda Hilde’nin farklı açılardan çizimleri, sağda sahnelerin sırası var. Sonraki iki planda feneri ve kirpiyi takip et.'],
+  [2,'Kirpiye yol ver','Hilde kadrajın ortasında bekliyor. Kirpi soldan sağa yürürken kamera onu izlemiyor. Bu küçük duraklama sahnenin ritmini değiştiriyor.'],
+  [3,'Feneri yana kaydır','Hilde diz çökünce biz de taşların hizasına yaklaşıyoruz. Işık taşların üzerinden geçerken gölgelerin nasıl uzadığını izle.']
+ ]],
+ ['up-6abd70727ee54e6085fbef996004a552','Fenerin açtığı yol','Geçiş',14,[
+  [13,'Suyun başında','Sofi’nin bakışıyla musluktan akan su arasında gidip gel. Loş odada ilk ışık kaynağı fener.'],
+  [14,'Işığın izini sür','Fenerin sıcak tonu bir sarmala dönüşüp bütün kadrajı kaplıyor. Mekân değişmeden hemen önce bakışımız ışığa kilitleniyor.'],
+  [15,'Milet’te gün doğumu','Aynı sıcak ton bu kez denizdeki güneş yansımasında. Sofi’nin elindeki fener iki dünyayı birbirine bağlıyor.']
+ ]],
+ ['up-f9fb9c010710469fa3e4c30dfefd6182','Işığın anlattığı hayat','Işık',8,[
+  [7,'Pencereden sayfaya','Kütüphanedeki gün ışığı kitabın açık sayfalarına düşüyor. Juana’nın bakışını takip ettiğinde önce hangi ayrıntıyı görüyorsun?'],
+  [8,'Okurken, yazarken','Geniş ve aydınlık kitaplık yerini karanlık bir masaya bırakıyor. Mumun ışığı yüzü ve yazan eli aynı karede tutuyor.'],
+  [9,'Mutfakta başka bir ışık','Alev bu kez ocağın içinde. Kadrajın önündeki bakır kapla arkadaki tabloyu birlikte görmek için sahneyi durdur.']
+ ]],
+ ['up-bc15689a736747bd907bd1060a900d6e','Aynı meydan, iki zaman','Kadraj',11,[
+  [10,'Bugünden başla','Anlatıcı kamerayı kol mesafesinde tutuyor. Arkasındaki yeşil ağaçları ve yüzünün kadrajdaki yerini aklında tut.'],
+  [11,'Kışa kes','Bir önceki planla karşılaştır. Yüz hâlâ yakın, ama giysiler ve arka plan değişti. Karla kaplı meydan bizi 1849’a taşıyor.'],
+  [12,'Kalabalığın arasına gir','Boş alanın yerini omuzlar ve yüzler alıyor. Anlatıcıya olan mesafemiz pek değişmese de meydanın içinde sıkıştığımızı hissediyoruz.']
+ ]]
+].map(([id,title,craft,cover,steps],i)=>({x:byId(id),title,craft,cover,steps,i}))
+// Monday 00:00 in Türkiye. Keep this rotation independent of YouTube feed order.
+const spotlightWeeks=[
+ ['77438a3395124412a168032438c1d045','inci',0,'Bir kitap kapağı için 47 deneme. Sonra İnci Küpeli Kız ekrandan çıkıyor.'],
+ ['1cc4fbd836174167804e997fa732aa1d','hilde',1,'Gün ağarırken Hilde, müzik kutusunun altındaki koordinatı izliyor.'],
+ ['6abd70727ee54e6085fbef996004a552','sofi',2,'Sofi’nin mutfakta sorduğu bir soru onu Thales’in yanına götürüyor.'],
+ ['f9fb9c010710469fa3e4c30dfefd6182','juana',3,'Bir kütüphane, bir mutfak ve öğrenmekten vazgeçmeyen bir şair.'],
+ ['eba9caedb418412894fdf0a6565adf1e','hypatia',4,'Montajın yetişme ihtimali yüzde on iki. Peki kahveyi kim içti?'],
+ ['bc686697a06c4a87829374c386f239e7','hilde',1,'Bodrum’da saat 04.07. Bir müzik kutusu valsin son notasından önce susuyor.'],
+ ['d474c0d1c9814ce79bbd49a232af2d3b','inci',0,'Yazarın evine konuk olmadan önce, İnci Küpeli Kız’la kendi tablosunda tanış.'],
+ ['84b33b2409f64f51a099fced5450b8af','sofi',2,'Derse beş dakika var. Sofi’nin ise kahveden pijamaya kadar her şey hakkında bir sorusu var.'],
+ ['65356b515bf74679b3d967dc694ae31c','hypatia',4,'Hypatia’nın ilk işi Robot Şef’e ramen yapmayı öğretmek. Tarifin hangi adımı eksik?'],
+ ['cefbedf734234587b8ff32f1824d7b96','juana',3,'Hilal patlıcanla uğraşırken Sor Juana mutfağı bir dersliğe çeviriyor.']
+]
+const editorIds=['0e90dc92e9914ec8bc201afd7b9ae856','218797781bc445f1ab4f253430b1f8f0','4ac52bb7d0674c679d6a376b66f6725d','8c9d7a4be9be4f6a9f0ec430c3acbe2d']
+function spotlightWeek(now=Date.now()){
+ const count=spotlightWeeks.length
+ return ((Math.floor((now-Date.UTC(2026,11,20,21))/604800000)%count)+count)%count
+}
+function weeklyShelf(week=spotlightWeek()){
+ const [id,key,scene,summary]=spotlightWeeks[week]
+ const movie=byId('up-'+id),person=cast.find(c=>c.key===key),story=backstage[scene]
+ if(!movie||!person||!story?.x)return ''
+ const picks=editorIds.map(id=>byId('up-'+id)).filter(Boolean)
+ return `<section class="spot" data-week="${week}">
+ <div class="spot-head"><h2 class="up-word up-spotlight"><span class="up-prefix">UP-</span>Spotlight</h2><small>Bu hafta</small></div>
+ <div class="spot-feature">
+ <img src="${person.src}.jpg" alt="" loading="lazy">
+ <div><small>Haftanın filmi</small><h3>${esc(movie.title)}</h3>
+ <b>${esc(names[movie.n])}</b><p>${summary}</p>
+ <button onclick="film('${movie.id}',true)">▶　${positions[movie.id]?'Devam et':'İzle'}</button>
+ <button class="spot-more" onclick="film('${movie.id}')">Detaylar</button></div></div>
+ <div class="spot-pair">
+ <button onclick="character(${person.i})"><img src="${person.src}.jpg" alt="" loading="lazy"><span><small>Haftanın karakteri</small><b>${person.name}</b></span><i>↗</i></button>
+ <button onclick="behind(${story.i})"><img src="medya/sahne/${story.cover}.jpg" alt="" loading="lazy"><span><small>Kamera arkası · ${esc(names[story.x.n])}</small><b>${story.title}</b></span><i>↗</i></button>
+ </div>
+ <details><summary>Editörün seçkisi <span>${picks.length} film</span></summary><div class="spot-picks">${picks.map(x=>`<button onclick="film('${x.id}')"><img loading="lazy" src="${poster(x)}" alt=""><span><small>${esc(names[x.n])}</small><b>${esc(x.title)}</b></span><i>▷</i></button>`).join('')}</div></details>
+ </section>`
+}
+function updateSpotlight(){
+ const spot=$('.spot')
+ if(!document.hidden&&!modal.open&&spot&&Number(spot.dataset.week)!==spotlightWeek())spot.outerHTML=weeklyShelf()
+}
+document.addEventListener('visibilitychange',updateSpotlight)
+setInterval(updateSpotlight,60000)
+const backBrand='<span class="up-word up-backstage"><span class="up-prefix">UP-</span>Backstage</span>'
+function backstageShelf(){
+ return `<div class="bs-heading"><h2>${backBrand}</h2><small>Kamera arkası</small></div>
+ <div class="rail bs-rail">${backstage.filter(b=>b.x).map(b=>`<button class="bs-card" onclick="behind(${b.i})">
+ <span class="bs-art"><img loading="lazy" src="medya/sahne/${b.cover}.jpg" alt=""><span>${b.craft}</span><b>${b.title}</b></span>
+ <small>${esc(names[b.x.n])}</small></button>`).join('')}</div>`
+}
+function backstageLink(b,origin){
+ return b?`<button class="bs-link" onclick="behind(${b.i},'${origin}')"><img src="medya/sahne/${b.cover}.jpg" alt=""><span>${backBrand}<strong>${b.title}</strong></span><em>↗</em></button>`:''
+}
+function behind(i,origin='home'){
+ const {x,title,craft,steps}=backstage[i]
+ const fromSeries=origin==='series'
+ show(`<div class="bs-page"><div class="bs-label">${backBrand}</div>
+ <button class="bs-back">‹　${esc(names[x.n])} · ${esc(x.title)}</button>
+ <h2>${title}</h2>
+ <div class="bs-stage"></div>
+ <div class="bs-shots" role="group" aria-label="Planlar">${steps.map(([num,name],k)=>`<button aria-label="${k+1}. plan · ${name}"><img src="medya/sahne/${num}.jpg" alt=""><b>0${k+1}</b></button>`).join('')}</div>
+ <div class="bs-text" aria-live="polite"></div>
+ <div class="bs-nav"><button class="pill">‹　Önceki</button><button class="pill">Sonraki plan　›</button></div>
+ <button class="bs-watch" onclick="film('${x.id}',true)">▶　Bölümü izle</button></div>`)
+ const stage=$('.bs-stage'),buttons=[...article.querySelectorAll('.bs-shots button')]
+ const [prev,next]=article.querySelectorAll('.bs-nav button')
+ $('.bs-back').onclick=()=>fromSeries?series(x.n):film(x.id)
+ let current=0
+ function shot(k,manual=false){
+  current=k
+  const [num,name,note]=steps[k]
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)))
+  prev.disabled=k===0
+  next.textContent=k===steps.length-1?'Baştan izle ↻':'Sonraki plan　›'
+  $('.bs-text').innerHTML=`<small>${craft}　·　0${k+1} / 03</small><h3>${name}</h3><p>${note}</p>`
+  const src='medya/sahne/'+num
+  stage.innerHTML=`<video playsinline muted preload="none" poster="${src}.jpg" aria-label="${name}"></video><button class="bs-play">▶ Oynat</button>`
+  const v=stage.querySelector('video'),play=stage.querySelector('button')
+  v.src=src+'.mp4'
+  v.onplaying=()=>play.textContent='Ⅱ Duraklat'
+  v.onpause=()=>play.textContent=v.ended?'↻ Tekrar':'▶ Oynat'
+  v.onerror=()=>{play.textContent='Tekrar dene';play.onclick=()=>{v.load();run()}}
+  function run(){v.play().catch(()=>{if(!v.error)play.textContent='▶ Oynat'})}
+  play.onclick=()=>v.paused?run():v.pause()
+  v.onclick=()=>play.click()
+  if(navigator.onLine&&!paused&&(manual||!navigator.connection?.saveData))run()
+ }
+ buttons.forEach((b,k)=>b.onclick=()=>shot(k,true))
+ prev.onclick=()=>shot(Math.max(0,current-1),true)
+ next.onclick=()=>shot((current+1)%steps.length,true)
+ shot(0)
+}
+function series(n,tab=0){
+ const g=groups[n],episodes=g.filter(x=>!x.extra),extras=g.filter(x=>x.extra)
+ const [color,kind,story,section,guide]=worlds[n]
  const resume=Object.keys(positions).reverse().map(byId).find(x=>x&&x.n===n&&!x.extra)
- const first=g[0]
- const target=resume||g.find(x=>!x.extra&&!watched[x.id])||first
- const label=resume?'▶ Devam et · '+stamp(positions[target.id]):target===first?'▶ İlk videoyu izle':'▶ Sıradaki bölüm'
- show(`<div class="seriesTop art-${n}"><img class="scene" src="${poster(g[0])}" alt=""><img class="seal" src="simgeler/marka.svg" alt="UP-HB TV"></div><div class=eyebrow><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span> · ${g.length} video</div><h2>${esc(names[n])}</h2>${btn(label,"film('"+target.id+"',true)",true)}${g.filter(x=>!x.extra).map(row).join('')}${extras.length?'<h3>Ekstralar</h3>'+extras.map(row).join(''):''}`)
+ const first=episodes[0],target=resume||episodes.find(x=>!watched[x.id])||first
+ const label=resume?'▶ Devam et · '+stamp(positions[target.id]):target===first?'▶ İlk bölümü izle':'▶ Sıradaki bölüm'
+ const row=(x,origin=false)=>`<button class=row onclick="film('${x.id}',false,${origin})"><img loading="lazy" src="${img(x)}" alt=""><span><small>${esc(x.tag)}</small><b>${esc(x.title)}</b>${fresh(x)?badge:''}${meter(x)}</span><em>▷</em></button>`
+ const rows=items=>items.map(x=>row(x)).join('')
+ const tabs=['Bölümler'],panels=[rows(episodes)]
+ if(extras.length){tabs.push(n===0?'Kısa filmler':'Tanıtım');panels.push(rows(extras))}
+ tabs.push(section)
+ if(n===6){
+  panels.push('<h3>Evime Gelen Karakterler</h3>'+visitors.map(v=>{
+   const [name,home]=v
+   return `<section class="visitor"><div class="h-person"><button class="cast-guest" onclick="character(${visitors.indexOf(v)})" aria-label="${name} karakter profili"><img src="${cast[visitors.indexOf(v)].src}.jpg" alt=""></button><div><h3><button onclick="character(${visitors.indexOf(v)})">${name} ↗</button></h3>${home.map(seriesLink).join('')}</div></div>${rows(episodes.filter(x=>visitorFor(x)===v))}</section>`
+  }).join(''))
+ }else if(guide){
+  panels.push(guide.map(([heading,i])=>g[i]?'<h3>'+heading+'</h3>'+row(g[i]):'').join(''))
+ }else{
+  const bio=n===0?'<div class="h-person"><img src="'+img(g[1])+'" alt=""><div><h3>Hilde</h3><p>Bir müzik kutusu, bir koordinat ve cevap bekleyen sorular. Hilde’nin yolu Kumbahçe sokaklarından çamlığa uzanıyor.</p></div></div>':''
+  panels.push(bio+'<h3>Yazarın Masası’nda '+(n===1?'Hypatia ve Sor Juana':n===9?'İnci Küpeli Kız':section)+'</h3>'+visits(n).map(x=>row(x,n)).join('')+seriesLink(6))
+ }
+ const src=sampleFor(first,true)
+ show(`<div class="world" style="--gold:${color}" data-world="${n}">
+ <div class="h-view"><img src="${poster(first)}" alt="">
+ ${src&&!paused&&navigator.onLine?'<video autoplay muted playsinline loop src="'+src+'"></video>':''}
+ <img class="h-seal" src="simgeler/marka.svg" alt="UP-HB TV">
+ <div class="h-caption"><div class="eyebrow"><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></div>
+ <h2>${esc(names[n].replaceAll("'",'’'))}</h2>
+ <div class="h-info">${kind}　·　${episodes.length} bölüm</div></div></div>
+ <div class="h-body"><div class="h-actions">${btn(label,"film('"+target.id+"',true)",true)}
+ <button class="pill" id="h-intro">♫　Jenerik</button></div>
+ <p>${story}</p>
+ ${n===6&&$('#creatorsNav')?'<button data-person class="author-link"><img src="simgeler/kalp.svg" alt="">Yaratıcı ve yönetmen · Hilal Baktaş ↗</button>':''}
+ ${backstageLink(backstage.find(b=>b.x?.n===n),'series')}
+ <div class="h-tabs" role="group" aria-label="Dizi içeriği">${tabs.map(t=>'<button>'+t+'</button>').join('')}</div>
+ <div class="h-panel"></div></div></div>`)
+ const buttons=article.querySelectorAll('.h-tabs button')
+ let selected=0
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  selected=i
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  $('.h-panel').innerHTML=panels[i]
+ })
+ buttons[tab===-1?buttons.length-1:tab].click()
+ if(tab)buttons[selected].scrollIntoView({block:'nearest'})
+ $('#h-intro').onclick=()=>{
+  show(`<div class="h-reel"><video controls playsinline src="medya/jenerik/${n}.mp4"></video><button class="pill">‹　Diziye dön</button></div>`)
+  const v=$('.h-reel video')
+  $('.h-reel button').onclick=()=>series(n,selected)
+  v.onended=()=>{if(modal.open&&v.isConnected)series(n,selected)}
+  v.onerror=()=>v.insertAdjacentHTML('afterend','<p>Jenerik için internet bağlantını kontrol et.</p>')
+  v.play().catch(()=>{})
+ }
 }
 function toggle(id){saved=saved.includes(id)?saved.filter(v=>v!==id):[id,...saved];$('#fav').textContent=save('saved',saved)?saved.includes(id)?'✓ Listemde':'+ Listeme ekle':'Kayıt yapılamadı';if(page===2)go(2)}
-function film(id,play=false){
- const x=byId(id),g=groups[x.n].filter(y=>y.extra===x.extra),next=g[g.indexOf(x)+1],url='https://www.youtube.com/watch?v='+id
+function film(id,play=false,guest=false,person=null,auto=false){
+ id=libraryId(id)
+ const x=byId(id),g=person!==null?roles(cast[person]):guest!==false?visits(guest):groups[x.n].filter(y=>y.extra===x.extra),next=g[g.indexOf(x)+1],isFile=x.source.kind==='file',url=isFile?x.source.url:'https://www.youtube.com/watch?v='+x.source.videoId
+ const parentSeries=guest!==false?guest:x.n,tab=guest!==false?-1:x.extra?1:0
  if(!navigator.onLine)play=false
  if(play&&location.protocol==='file:'){window.open(url,'_blank','noopener');play=false}
- show(`<div id=screen>${play?'<div id=yt>Oynatıcı yükleniyor…</div>':x.clip&&navigator.onLine?'<video class=cover controls muted playsinline '+(paused?'':'autoplay')+' src="'+clip(x)+'"></video><small>Önizleme</small>':'<img class=cover alt="" src="'+img(x)+'">'}</div><div id=alert role=status></div><p><button onclick="series(${x.n})">‹ &nbsp; ${esc(names[x.n])}</button></p><small>${esc(x.tag)}</small><h2>${esc(x.title)}</h2><div class=actions>${play?'<a target=_blank rel=noopener href="'+url+'">YouTube’da aç ↗</a>':btn(positions[id]?'▶ Devam et':'▶ Filmi izle',"film('"+id+"',true)",true)}<button class=pill id=fav onclick="toggle('${id}')">${saved.includes(id)?'✓ Listemde':'+ Listeme ekle'}</button></div><p><a href="https://www.youtube.com/@hilal_baktas" target="_blank" rel="noopener">YouTube · @hilal_baktas ↗</a></p><small>Oynatıcı açıldığında YouTube’a bağlanırsın. <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">Gizlilik ↗</a></small><p>${esc(x.desc)}</p>${next?btn('Sıradaki &nbsp; → &nbsp; '+esc(next.title),"film('"+next.id+"',true)") :''}`)
- if(!navigator.onLine){$('#alert').textContent='İzlemek için internete bağlanıp filmi tekrar aç.';return}
+ show(`<div id=screen>${play?'<div id=yt>Oynatıcı yükleniyor…</div>':x.clip&&navigator.onLine?'<video class=cover controls muted playsinline '+(paused?'':'autoplay')+' src="'+clip(x)+'"></video><small>Önizleme</small>':'<img class=cover alt="" src="'+img(x)+'">'}</div><div id=alert role=status></div><p><button onclick="${person!==null?'character('+person+')':'series('+parentSeries+','+tab+')'}">‹ &nbsp; ${esc(person!==null?cast[person].name:names[parentSeries])}</button></p><small>${esc(x.tag)}</small><h2>${esc(x.title)}</h2><div class=actions>${play?isFile?'':'<a target=_blank rel=noopener href="'+url+'">YouTube’da aç ↗</a>':btn(positions[id]?'▶ Devam et':'▶ Filmi izle',"film('"+id+"',true,"+guest+","+person+")",true)}<button class=pill id=fav onclick="toggle('${id}')">${saved.includes(id)?'✓ Listemde':'+ Listeme ekle'}</button></div>${isFile?'':'<p><a href="https://www.youtube.com/@hilal_baktas" target="_blank" rel="noopener">YouTube · @hilal_baktas ↗</a></p><small>Oynatıcı açıldığında YouTube’a bağlanırsın. <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">Gizlilik ↗</a></small>'}<p>${esc(x.desc)}</p>${next?btn('Sıradaki &nbsp; → &nbsp; '+esc(next.title),"film('"+next.id+"',true,"+guest+","+person+")") :''}`)
+ window.tvTools?.filmActions(x,play)
+ if(person===null)for(const c of cast.filter(c=>inCast(c,x)))article.insertAdjacentHTML('beforeend',`<button class="author-link cast-shortcut" onclick="character(${c.i})"><img src="${c.src}.jpg" alt="">${c.name} · Karakteri keşfet ↗</button>`)
+ article.insertAdjacentHTML('beforeend',backstageLink(backstage.find(b=>b.x===x),'film'))
+ const visitor=visitorFor(x)
+ if(visitor)article.insertAdjacentHTML('beforeend','<h3>Bu bölümün konuğu · '+visitor[0]+'</h3>'+visitor[1].map(seriesLink).join(''))
+ if(!navigator.onLine){window.tvTools?window.tvTools.retry(x):$('#alert').textContent='İzlemek için internete bağlanıp filmi tekrar aç.';return}
  if(!play)return
  currentId=id
- const fail=()=>{if(currentId===id&&$('#alert'))$('#alert').textContent='Oynatıcı açılamadı. YouTube’da aç bağlantısını deneyebilirsin.'}
+ const fail=()=>{if(currentId===id&&$('#alert'))window.tvTools?window.tvTools.retry(x):$('#alert').textContent='Oynatıcı açılamadı. YouTube’da aç bağlantısını deneyebilirsin.'}
+ function finished(){
+ if(currentId!==id)return
+
+ currentId=null;delete positions[id];save('positions',positions)
+ watched[id]=true;save('watched',watched)
+ if(next&&window.tvTools?.autoNext()&&next.n===x.n&&next.extra===x.extra){
+  const again=()=>film(next.id,true,guest,person,true)
+  window.tvTools.countdown(next,again,()=>film(next.id,false,guest,person))
+ }else if(next)film(next.id,false,guest,person)
+ else if(person!==null)character(person)
+ else series(parentSeries,tab)
+ }
  const slot=$('#yt')
+ if(isFile){
+  const v=document.createElement('video')
+  v.className='cover';v.controls=v.playsInline=true
+  v.setAttribute('aria-label',x.title)
+  player={getCurrentTime:()=>v.currentTime,getDuration:()=>v.duration,
+   getPlayerState:()=>v.ended?0:v.paused?2:1,
+   destroy(){v.onpause=v.onended=v.onerror=v.onloadedmetadata=null;v.pause();v.removeAttribute('src');v.load()}}
+  v.onloadedmetadata=()=>{if(positions[id]&&positions[id]<v.duration)v.currentTime=positions[id]}
+  v.onpause=remember
+  v.onended=finished
+  v.onerror=()=>{window.tvTools?window.tvTools.retry(x):$('#alert').textContent='Video açılamadı. Lütfen tekrar dene.'}
+  slot.replaceWith(v);v.src=url;if(auto)v.play().catch(()=>{})
+  ticker=setInterval(()=>{if(!v.paused)remember()},2500)
+  return
+ }
  function init(){
  if(!slot.isConnected)return
- player=new YT.Player(slot,{width:'100%',height:300,videoId:id,playerVars:{playsinline:1,autoplay:0,start:positions[id]||0},events:{
+ player=new YT.Player(slot,{width:'100%',height:300,videoId:x.source.videoId,playerVars:{playsinline:1,autoplay:auto?1:0,start:positions[id]||0},events:{
  onReady:e=>{
  if(currentId!==id||player!==e.target)return
  const frame=e.target.getIframe()
@@ -223,12 +506,7 @@ function film(id,play=false){
  onStateChange:e=>{
  if(currentId!==id||player!==e.target)return
  if(e.data===2)remember()
- if(e.data===0){
- currentId=null;delete positions[id];save('positions',positions)
- watched[id]=true;save('watched',watched)
- if(next)film(next.id,false)
- else series(x.n)
- }
+ if(e.data===0)finished()
  }
  }})
  }
@@ -236,7 +514,7 @@ function film(id,play=false){
  else{window.onYouTubeIframeAPIReady=init;if(!$('#api')){const s=document.createElement('script');s.id='api';s.onerror=()=>{s.remove();fail()};s.src='https://www.youtube.com/iframe_api';document.head.append(s)}}
 }
 $('.close').onclick=()=>modal.close()
-modal.onclose=()=>{stop();if(page===0||page===2){const y=scrollY;go(page);scrollTo(0,y)}article.innerHTML='';syncHero()}
+modal.onclose=()=>{if(modal.open)return;stop();if(page===0||page===2){const y=scrollY;go(page);scrollTo(0,y)}article.innerHTML='';syncHero()}
 $('#search').onclick=()=>{go(1);if(page===1)$('input').focus()}
 function motion(){stopCard();document.body.classList.toggle("motionOff",paused);const b=$('#pause');b.textContent=paused?'▷':'Ⅱ';b.ariaLabel=paused?'Hareketi başlat':'Hareketi durdur';dispatchEvent(new CustomEvent('sinema-hareket',{detail:paused}));if($('.hero'))hero(index)}
 $('#pause').onclick=()=>{paused=!paused;motion()}
