@@ -1,7 +1,7 @@
 // Viewer-only features. No credentials, reports or personal data are transmitted.
 window.tvTools=(()=>{
  const key='experience-v1'
- const prefs={next:false,news:true,sound:false,lang:'tr',seen:[],blocked:false,...read(key,{})}
+ const prefs={next:false,news:true,sound:true,lang:'tr',seen:[],blocked:false,...read(key,{})}
  const persist=()=>save(key,prefs)
  const t=(tr,en)=>prefs.lang==='en'?en:tr
  const action=(a,label,kind='')=>`<button class="fx-btn ${kind}" data-fx="${a}">${label}</button>`
@@ -122,6 +122,9 @@ window.tvTools=(()=>{
   if(prefs.sound)replay()
   else{silence();setSpeaker(false)}
  }
+ intro.addEventListener('click',e=>{
+  if(!intro.hidden&&!controls.contains(e.target)&&prefs.sound&&speaker.getAttribute('aria-pressed')!=='true')replay()
+ })
  skip.onclick=endIntro
  intro.addEventListener('animationend',e=>{if(e.target===intro)endIntro()})
  window.addEventListener('pagehide',endIntro)
