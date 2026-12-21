@@ -451,6 +451,10 @@ body:has(.hero) .poster .seal{width:26%}
 .c-shelf button{flex:none;white-space:nowrap}
 @media(max-width:420px){.c-shelf button{font-size:12px}}
 
+.c-local{display:grid;justify-items:center;gap:4px}
+.c-local small{font:500 11px/1.3 system-ui;color:#eef3ff;text-shadow:0 1px 3px #000}
+.c-feature .actions:has(.c-local){align-items:flex-start}
+
 @font-face{font-family:Orbitron;src:url('font/Orbitron.ttf') format('truetype');font-weight:400 900;font-display:swap}
 :root{--up-blue:#1698fa;--originals:#ffde40;--verse:#00fff4;--studios:#67bcff;--creators:#ff89ce;--display:Orbitron,system-ui,sans-serif}
 .up-originals{--tone:var(--originals)}

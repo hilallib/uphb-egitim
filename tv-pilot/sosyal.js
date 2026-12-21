@@ -17,7 +17,8 @@ const sosyal=(()=>{
  function works(arr){
   return '<div class="c-works">'+arr.map(x=>'<div><button class="c-film" onclick="film(\''+x.id+'\')"><img loading="lazy" src="'+(x.added?img(x):poster(x))+'" alt=""><small>'+esc(names[x.n])+'</small><b>'+esc(x.title)+'</b></button>'+heart(x.id)+'</div>').join('')+'</div>'
  }
- const spotlight=()=>'<div class="c-feature"><img class="c-cover" src="'+poster(groups[6][0])+'" alt=""><div class="c-feature-text"><span class="eyebrow"><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></span><h2>Hilal Baktaş</h2><p>'+groups.length+' seri　·　'+films.length+' video</p><div class=actions>'+follow()+'<button class=pill data-person>Profili gör ↗</button></div></div></div>'
+ const localFollow=()=>'<div class=c-local>'+follow()+'<small>Yalnızca bu tarayıcıda</small></div>'
+ const spotlight=()=>'<div class="c-feature"><img class="c-cover" src="'+poster(groups[6][0])+'" alt=""><div class="c-feature-text"><span class="eyebrow"><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></span><h2>Hilal Baktaş</h2><p>'+groups.length+' seri　·　'+films.length+' video</p><div class=actions>'+localFollow()+'<button class=pill data-person>Profili gör ↗</button></div></div></div>'
  const roles=['Yönetmen','Senarist','Animatör','Kurgucu','Yapımcı','Ses tasarımcısı','Görüntü yönetmeni','İzleyici']
  const validImage=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s||'')
  const hat='<img class="c-avatar c-hat" src="simgeler/kalp.svg" alt="UP-HB TV">'
@@ -37,7 +38,7 @@ const sosyal=(()=>{
     <div class="c-banner"><img src="${poster(hero)}" alt="">
     ${!paused&&navigator.onLine&&!navigator.connection?.saveData?'<video muted autoplay playsinline loop src="'+clip(hero)+'"></video>':''}
     <button onclick="series(6)">Yazarın Masası ↗</button></div>
-    <div class="c-identity">${hat}${follow()}</div>
+    <div class="c-identity">${hat}${localFollow()}</div>
     <div class="c-details"><h2>Hilal Baktaş</h2>
     ${badges(['Yönetmen','Senarist','UP-Originals'])}
     <p>Yazdığım karakterler bazen ekranı aşıp evime geliyor. Hilde eski bir dosyayı arıyor, Sofi sorularıyla peşimi bırakmıyor. Yazarın Masası’nda onlarla aynı hikâyenin içindeyim.</p>
@@ -78,10 +79,11 @@ const sosyal=(()=>{
   if(tab==='yonetmen')content=director()
   if(tab==='ben'||tab==='preview')content=personal(tab==='preview')
   if(tab==='ben'&&window.tvTools)content=window.tvTools.accountBar()+content
-  main.innerHTML='<section class=creators><div class="c-top"><h1><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span></h1><small>Pilot</small></div><p>Yönetmenleri keşfet, takip et ve sevdiğin filmleri beğen.</p><div class="c-tabs">'+tabs.map(([id,t])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+t+'</button>').join('')+'</div>'+content+'<p class=c-note>Profil, takip ve beğeniler yalnızca bu tarayıcıda saklanır. YouTube hesabını etkilemez.</p></section>'
+  main.innerHTML='<section class=creators><div class="c-top"><h1><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span></h1><small>Pilot</small></div><p>Yönetmenleri keşfet, takip et ve sevdiğin filmleri beğen.</p><div class="c-tabs">'+tabs.map(([id,t])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+t+'</button>').join('')+'</div>'+content+'<p class=c-note>Profil ve beğeniler bu tarayıcıda saklanır. YouTube hesabını etkilemez.</p></section>'
  }
  function openTab(t='kesfet'){
   if(!studio.leave())return
+  window.tvTools?.visit(4,'tab',[],t)
   stopCard();themeAudio.pause();clearInterval(timer);page=4;tab=t
   document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===4))
   render();scrollTo(0,0)

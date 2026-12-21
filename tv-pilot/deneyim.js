@@ -114,7 +114,7 @@ window.tvTools=(()=>{
   sheet('UP-HB TV · '+t('Önizleme','Preview'),t('Kendi profilin','Your profile'),`
    <div class="fx-login"><img src="simgeler/marka.svg" alt="UP-HB TV"></div>
    <p>${t('Film izlemek için üye olman gerekmiyor. Profilin, listen ve beğenilerin bu cihazda kalır.','Watch without signing in. Your profile, list and likes stay on this device.')}</p>
-   ${action('google',t('Google ile devam et','Continue with Google'),'light')}
+   ${action('google',t('Google ile devam et · Deneme','Continue with Google · Demo'),'light')}
    ${action('guest',t('Misafir olarak izle','Watch as a guest'))}
    <p class="fx-note">${t('Google girişi tasarım denemesidir. Hesap bağlantısı kurulmaz.','Google sign-in preview only. No account is connected.')}</p>`)
  }
@@ -133,8 +133,8 @@ window.tvTools=(()=>{
    ${action('replay',t('▶　Projektörlü açılışı dene','▶　Try projector intro'))}
    <h3>${t('Bildirimler ve gizlilik','Notifications and privacy')}</h3>
    ${toggle('news','Uygulama içi bildirimler','In-app notifications',prefs.news)}
-   ${action('blocked',t('Engellenenler','Blocked accounts')+'　'+Number(prefs.blocked))}
-   ${action('moderate',t('Engelleme denemesi','Blocking demo'))}
+   ${action('blocked',t('Engellenenler · Deneme','Blocked accounts · Demo')+'　'+Number(prefs.blocked))}
+   ${action('moderate',t('Engelle · Deneme','Block · Demo'))}
    ${action('history',t('İzleme geçmişini temizle','Clear watch history'))}
    <label class="fx-lang">${t('Menü dili · Deneme','Menu language · Preview')}<select id="fx-lang"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
    <p class="fx-note">${t('Dil seçimi alt menü ve yeni işlem ekranları için geçerli.','Language applies to navigation and the new action screens. Film details remain in Turkish.')}</p>`)
@@ -156,7 +156,7 @@ window.tvTools=(()=>{
  function entries(){
   const w=spotlightWeeks[spotlightWeek()],film=byId('up-'+w[0])
   return [...(film?[{x:film,key:'week-'+Math.floor((Date.now()-Date.UTC(2026,11,20,21))/604800000),label:t('Haftanın filmi','Film of the week')}]:[]),
-  ...films.filter(x=>x.added).sort((a,b)=>b.added-a.added).slice(0,12).map(x=>({x,key:x.id,label:t('Yeni bölüm','New episode')}))]
+  ...newReleases().map(x=>({x,key:x.id,label:t('Yeni bölüm','New episode')}))]
  }
  function badge(){
   $('header [data-fx=news]').classList.toggle('unread',prefs.news&&entries().some(v=>!prefs.seen.includes(v.key)))
@@ -186,9 +186,23 @@ window.tvTools=(()=>{
    if(--secs<=0)run();else tick()
   },1000)
  }
+ window.addEventListener('offline',()=>{
+  if(!modal.open||!$('#screen')||!reportTarget)return
+  remember()
+  retry(reportTarget)
+ })
+ window.addEventListener('online',()=>{
+  const el=$('#alert[data-offline]')
+  if(!el)return
+  el.replaceChildren()
+  delete el.dataset.offline
+  if(currentId&&player&&player.getPlayerState?.()!==-1)return
+  if(currentId)film(currentId,false)
+ })
  function retry(x){
   const alert=$('#alert')
   if(!alert)return
+  alert.toggleAttribute('data-offline',!navigator.onLine)
   alert.innerHTML='<p>'+t(navigator.onLine?'Video yüklenemedi.':'İnternet bağlantısı yok. Bağlanınca tekrar dene.',navigator.onLine?'Video unavailable.':'Offline. Reconnect and try again.')+'</p>'+action('retry',t('Tekrar dene','Retry'))
   alert.querySelector('button').onclick=()=>film(x.id,true)
  }
@@ -201,13 +215,13 @@ window.tvTools=(()=>{
  }
  function blocked(demo=false){
   const active=prefs.blocked
-  sheet(t('Yerel deneme','Local demo'),t('Engellenenler','Blocked accounts'),active||demo?
+  sheet(t('Yerel deneme','Local demo'),t('Engellenenler · Deneme','Blocked accounts · Demo'),active||demo?
    '<p>'+t('Örnek yönetmen · Deneme hesabı','Sample director · Demo account')+'</p>'+action('block',active?t('Engeli kaldır','Unblock'):t('Örnek hesabı engelle','Block demo account'))+'<p class="fx-note">'+t('Yalnızca bu deneme hesabını etkiler.','Only affects this demo account.')+'</p>':
    '<p>'+t('Engellenen hesap yok.','No blocked accounts.')+'</p>')
  }
  function filmActions(x,play){
   reportTarget=x
-  $('#fav').parentElement.insertAdjacentHTML('afterend','<div class="fx-inline">'+action('shareFilm',t('↗ Paylaş','↗ Share'))+action('report',t('İçeriği bildir','Report content'))+'</div>')
+  $('#fav').parentElement.insertAdjacentHTML('afterend','<div class="fx-inline">'+action('shareFilm',t('↗ Paylaş','↗ Share'))+action('report',t('İçeriği bildir · Deneme','Report content · Demo'))+'</div>')
  }
  let sharedPerson
  function characterActions(c){
@@ -291,14 +305,73 @@ window.tvTools=(()=>{
   if(!persist())status(t('Ayarlar kaydedilemedi.','Unable to save.'))
   badge()
  })
- function deepLink(){
-  const [kind,id]=location.hash.slice(1).split('/')
-  if(kind!=='film'&&kind!=='character')return
-  const item=kind==='film'?byId(id):cast.find(c=>c.key===id)
-  if(item)kind==='film'?film(item.id):character(item.i)
-  else sheet('UP-HB TV',t('İçerik bulunamadı','Content not found'),action('guest',t('Ana sayfa','Home')))
+ // Store navigation coordinates only. Drafts and watch positions stay in their own stores.
+ const cleanUrl=()=>location.pathname+location.search
+ const tabState=(page,tab='kesfet')=>({tv:1,page,tab,kind:'tab',args:[],depth:0})
+ let route=tabState(page),restoring=false
+ function visit(n,kind='tab',args=[],tab=route.tab){
+  if(restoring||location.protocol==='file:')return
+  const same=route.page===n&&route.kind===kind&&route.tab===tab
+  if(same&&args[0]===route.args[0]&&args[1]===route.args[1])return
+  const replace=same&&kind==='series'&&args[0]===route.args[0]
+  const next={...tabState(n,tab),kind,args,depth:kind==='tab'?0:route.depth+Number(!replace)}
+  history[replace?'replaceState':'pushState'](next,'',cleanUrl())
+  route=next
  }
- window.addEventListener('hashchange',deepLink)
+ function closed(){
+  if(restoring||route.kind==='tab')return
+  const count=route.depth
+  route=tabState(page,route.tab)
+  if(count)history.go(-count)
+  else history.replaceState(route,'',cleanUrl())
+ }
+ function restore(next){
+  if(!studio.leave()){
+   history.pushState(route,'',cleanUrl())
+   return
+  }
+  restoring=true
+  try{
+   if(modal.open){stop();modal.close()}
+   const changeTab=page!==next.page||next.tab!==route.tab
+   route=next
+   if(changeTab||page===3){
+    if(next.page!==4)go(next.page)
+    else sosyal.openTab(next.tab)
+   }
+   if(next.kind==='series')series(...next.args)
+   if(next.kind==='character')character(...next.args)
+   if(next.kind==='film'&&byId(next.args[0]))film(...next.args)
+  }finally{restoring=false}
+ }
+ function deepLink(){
+  if(location.protocol==='file:')return
+  const [kind,id]=location.hash.slice(1).split('/')
+  if(kind==='creators'){
+   route=tabState(4)
+   history.replaceState(route,'',cleanUrl())
+   if(page!==4)restore(route)
+   return
+  }
+  if(kind!=='film'&&kind!=='character'){
+   history.replaceState(route,'',location.href)
+   return
+  }
+  const item=kind==='film'?byId(id):cast.find(c=>c.key===id)
+  if(!item){
+   history.replaceState(route,'',cleanUrl())
+   sheet('UP-HB TV',t('İçerik bulunamadı','Content not found'),action('guest',t('Ana sayfa','Home')))
+   return
+  }
+  const next={...tabState(page,route.tab),kind,args:kind==='film'?[item.id,false,false,null]:[item.i]}
+  history.replaceState(next,'',location.href)
+  restore(next)
+ }
+ window.addEventListener('popstate',event=>{
+  if(event.state?.tv===1)restore(event.state)
+  else deepLink()
+ })
+ window.addEventListener('hashchange',()=>{if(!history.state?.tv)deepLink()})
  setTimeout(deepLink,0)
- return {filmActions,characterActions,accountBar,autoNext:()=>prefs.next,countdown,cancelNext,retry,settings,login,news,replay,blocked}
+ return {visit,closed,filmActions,characterActions,accountBar,autoNext:()=>prefs.next,countdown,cancelNext,retry,settings,login,news,replay,blocked}
 })()

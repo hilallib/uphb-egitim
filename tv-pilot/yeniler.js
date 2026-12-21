@@ -10,6 +10,12 @@ for(const [name,items] of Object.entries(catalog))catalog[name]=items.map(librar
 const libraryId=id=>libraryIds.get(id)||id
 // The bundled catalog remains usable offline. Only merge known series and valid video IDs.
 const updates=(()=>{
+ const displayTitle=x=>{
+  const title=x.title.replace(/\s*#shorts\b/gi,'').trim()
+  const parts=title.split(/\s+\|\s+/)
+  if(parts.length>1 && parts.at(-1).replace(/\s*#\d+$/,'').trim()===x.series)parts.pop()
+  return (parts.join(' | ')||x.title).slice(0,200)
+ }
  const source='https://raw.githubusercontent.com/hilallib/uphb-egitim/tv-katalog/bolumler.json'
  const key='uphbtv-releases-v1'
  function merge(list){
@@ -21,7 +27,9 @@ const updates=(()=>{
     typeof x.series!=='string'||!Object.hasOwn(catalog,x.series)||typeof x.title!=='string'||
     !x.title.trim()||/another[\W_]*r{0,1}oom/i.test(x.title)||!Number.isFinite(Date.parse(x.added)))continue
    const n=Object.keys(catalog).indexOf(x.series)
-   const item={n,id:x.id,title:x.title.slice(0,200),tag:'YouTube · '+new Date(x.published).toLocaleDateString('tr-TR'),desc:'',extra:false,clip:false,added:Date.parse(x.added)}
+   const published=Date.parse(x.published)
+   const item={n,id:x.id,title:displayTitle(x),published,bundled:list===window.initialReleases,
+    tag:Number.isFinite(published)?'YouTube · '+new Date(published).toLocaleDateString('tr-TR'):'YouTube',desc:'',extra:false,clip:false,added:Date.parse(x.added)}
    if(Object.values(catalog).some(g=>g.some(y=>y.id===x.contentId)))continue
    catalog[x.series].push(libraryItem({...item,contentId:x.contentId}))
    known.add(x.id);changed=true
