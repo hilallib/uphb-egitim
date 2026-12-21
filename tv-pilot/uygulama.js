@@ -1,7 +1,10 @@
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),article=$('article'),names=Object.keys(catalog)
 const groups=Object.values(catalog),films=groups.flatMap((g,n)=>g.map(x=>Object.assign(x,{n}))),byId=id=>films.find(x=>x.id===libraryId(id))
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-const img=x=>x.added?'https://i.ytimg.com/vi/'+x.asset+'/hqdefault.jpg':'medya/'+x.asset+'.jpg',clip=x=>'medya/'+x.asset+'.mp4'
+// The public build prefixes leading underscores in filenames only.
+const mediaPrefix='v'
+const mediaName=x=>x.asset.startsWith('_')?mediaPrefix+x.asset:x.asset
+const img=x=>x.added?'https://i.ytimg.com/vi/'+x.asset+'/hqdefault.jpg':'medya/'+mediaName(x)+'.jpg',clip=x=>'medya/'+mediaName(x)+'.mp4'
 function read(k,d){try{return JSON.parse(localStorage.getItem('uphbtv-pilot-'+k))??d}catch{return d}}
 function save(k,d){try{localStorage.setItem('uphbtv-pilot-'+k,JSON.stringify(d));return true}catch{return false}}
 let saved=read('saved',[]),paused=matchMedia('(prefers-reduced-motion: reduce)').matches,page=0,index=0,timer,player,positions=read('positions',{}),ticker
@@ -39,7 +42,7 @@ function forget(){
 const paths=['M3 10 12 3l9 7v11h-6v-7H9v7H3Z','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-3 5-5 3 3-5Z','M5 3h14v18l-7-5-7 5Z','M3 7h18v14H3ZM3 7V3h18v4M9 3 6 7m9-4-3 4m8-4-3 4M12 11v6m-3-3h6']
 $('nav').innerHTML=['Ana sayfa','UP-Verse','Listem','UP-Studios'].map((l,i)=>`<button onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg><span class="up-label">${l.replace('UP-','<span class="up-prefix">UP-</span>')}</span></button>`).join('')
 const btn=(label,action,primary=false)=>`<button class="pill ${primary?'primary':''}" onclick="${action}">${label}</button>`
-const poster=x=>'medya/seri/'+groups[x.n][0].asset+'.jpg'
+const poster=x=>'medya/seri/'+mediaName(groups[x.n][0])+'.jpg'
 const genre=['Dikey dizi','Kadın filozoflar','Mitoloji','Tarih','Masal','Felsefe','Edebiyat','Belgesel','Anime','Sanat']
 const fresh=x=>x.added&&Date.now()-x.added<30*86400000&&!watched[x.id]
 const badge='<span class="newRelease">Yeni bölüm</span>'
