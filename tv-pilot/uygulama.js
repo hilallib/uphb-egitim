@@ -54,7 +54,7 @@ function audioLabel(){
 }
 function syncHero(reset=false){
  const h=$('.hero'),v=h?.querySelector('video')
- const visible=h&&!document.hidden&&!modal.open&&!paused&&navigator.onLine&&h.getBoundingClientRect().bottom>Math.min(240,h.offsetHeight*.5)
+ const visible=h&&!document.querySelector("#intro.fx-replay:not([hidden])")&&!document.hidden&&!modal.open&&!paused&&navigator.onLine&&h.getBoundingClientRect().bottom>Math.min(240,h.offsetHeight*.5)
  if(!visible||activeCard){themeAudio.pause();v?.pause();return}
  if(v?.paused)v.play().catch(()=>{})
  if(!audible){themeAudio.pause();return}

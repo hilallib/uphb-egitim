@@ -12,9 +12,9 @@ window.tvTools=(()=>{
  const topButton=(a,label,d)=>`<button data-fx="${a}" aria-label="${label}"><svg viewBox="0 0 24 24">${d}</svg></button>`
  $('#search').insertAdjacentHTML('afterend',topButton('news','Bildirimler',bell)+topButton('settings','Ayarlar',settingsIcon))
  // Mechanical shutter, intermittent film pull and the return of the claw.
- // Ribbon starts at 320 ms in Tasarim/acilis.css.
+ // Motor starts with the logo, ribbon starts at 820 ms in Tasarim/acilis.css.
  function projector(rate){
-  const a=new Float32Array(Math.ceil(rate*1.85))
+  const a=new Float32Array(Math.ceil(rate*4.05))
   let seed=7129
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2147483648-1)
   const wave=p=>Math.sin(p*2*Math.PI)
@@ -29,71 +29,105 @@ window.tvTools=(()=>{
     a[start+j]+=gain*(hit+ring)*Math.min(1,j/6)
    }
   }
-  knock(.215,.53,238,.018)
-  knock(.247,.34,415,.012)
+  knock(.045,.53,238,.018)
+  knock(.079,.34,415,.012)
   let motor=0,air=0,low=0
   for(let j=0;j<a.length;j++){
-   const t=j/rate,x=Math.max(0,t-.215)
-   const speed=(1-.64*Math.exp(-x*10))*Math.exp(-Math.max(0,t-1.19)*4)
+   const t=j/rate,x=Math.max(0,t-.045)
+   const speed=(1-.64*Math.exp(-x*10))*Math.exp(-Math.max(0,t-3.36)*4)
    motor+=speed*48/rate
-   const amp=(1-Math.exp(-x*18))*Math.exp(-Math.max(0,t-1.14)*7)
+   const amp=(1-Math.exp(-x*18))*Math.exp(-Math.max(0,t-3.36)*7)
    air+=.32*(rand()-air);low+=.062*(air-low)
    a[j]+=amp*(.044*wave(motor*2)+.034*wave(motor*4)+.015*wave(motor*9)+.19*low+.05*air)*(.88+.12*wave(motor/2))
   }
-  for(let t=.32,n=0;t<1.31;n++){
-   const speed=1-.42*Math.exp(-n*.5)-Math.max(0,t-1.09)*1.9
-   const level=(.34+.042*rand())*(n%4===0?1.24:1)*Math.min(1,(1.38-t)*4)
+  for(let t=.16,n=0;t<3.57;n++){
+   const speed=1-.42*Math.exp(-n*.5)-Math.max(0,t-3.21)*1.36
+   const level=(.34+.042*rand())*(n%4===0?1.24:1)*Math.min(1,(3.66-t)*3)
    knock(t,level,465+rand()*38,.008)
    knock(t+.011/speed,level*.54,1060+rand()*82,.005)
    knock(t+.026/speed,level*.45,294+rand()*15,.009)
    t+=(1+.022*rand())/(24*speed)
   }
-  knock(1.33,.31,244,.019)
-  knock(1.354,.16,590,.012)
+  knock(3.61,.31,244,.019)
+  knock(3.644,.16,590,.012)
   for(let j=0;j<a.length;j++){
    a[j]=.83*Math.tanh(1.48*(a[j]+.14*(a[j-Math.round(.031*rate)]||0)+.08*(a[j-Math.round(.057*rate)]||0)))
   }
   return a
  }
  let machine
- function sound(){
+ const intro=$('#intro')
+
+ const controls=document.createElement('div')
+ controls.className='reel-controls'
+ const speaker=document.createElement('button'),skip=document.createElement('button')
+ speaker.type=skip.type='button'
+ const reelIcon=path=>`<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+ skip.setAttribute('aria-label',t('Açılışı geç','Skip intro'))
+ skip.innerHTML=reelIcon('M5 5l11 7-11 7zM19 5v14')
+ const setSpeaker=on=>{
+  speaker.setAttribute('aria-label',t('Projektör sesi','Projector sound'))
+  speaker.innerHTML=reelIcon('M3 9h4l5-4v14l-5-4H3z '+(on?'M15 8q4 4 0 8M18 5q7 7 0 14':'M16 9l6 6m0-6-6 6'))
+  speaker.setAttribute('aria-pressed',String(on))
+ }
+ setSpeaker(false)
+ controls.append(speaker,skip)
+ intro.append(controls)
+ intro.removeAttribute('aria-hidden')
+ function silence(){
+  const ac=machine
+  machine=null
+  if(ac&&ac.state!=='closed')ac.close().catch(()=>{})
+ }
+ function endIntro(){
+  intro.hidden=true
+  silence()
+  syncHero()
+ }
+ function sound(automatic=false){
+  silence()
+  setSpeaker(false)
   try{
-   if(machine)machine.close().catch(()=>{})
    const ac=machine=new AudioContext()
+   const release=()=>{if(machine===ac)silence()}
    const pcm=projector(ac.sampleRate),buf=ac.createBuffer(1,pcm.length,ac.sampleRate)
    buf.copyToChannel(pcm,0)
    const src=ac.createBufferSource()
    src.buffer=buf;src.connect(ac.destination)
-   const release=()=>{if(machine===ac){machine=null;ac.close().catch(()=>{})}}
    src.onended=release
-   ac.resume().catch(release)
-   src.start()
-   setTimeout(release,2200)
+   if(automatic&&ac.state==='suspended')setTimeout(()=>{if(ac.state!=='running')release()},180)
+   ac.resume().then(()=>{
+    if(machine!==ac||ac.state!=='running')return
+    setSpeaker(true)
+    src.start()
+    setTimeout(release,4300)
+   }).catch(release)
   }catch{status(t('Bu tarayıcıda ses başlatılamadı.','Sound unavailable.'))}
  }
  function replay(){
   if(modal.open)modal.close()
-  const intro=$('#intro')
-  intro.querySelector('button')?.remove()
-  intro.hidden=false
   themeAudio.pause()
+  intro.hidden=false
+  intro.style.animation='none'
   intro.classList.remove('fx-replay')
   void intro.offsetWidth
-  intro.classList.add('fx-replay')
   intro.querySelector('img').src='simgeler/acilis.svg?play='+Date.now()
+  intro.classList.add('fx-replay')
+  intro.style.animation=''
   sound()
  }
- if(prefs.sound&&!paused&&window.AudioContext){
-  if(navigator.userActivation?.hasBeenActive)sound()
-  else{
-   const intro=$('#intro')
-   intro.removeAttribute('aria-hidden')
-   intro.insertAdjacentHTML('beforeend',action('replay',t('▶　Projektör sesiyle başlat','▶　Start with projector sound')))
-   const play=intro.querySelector('button')
-   play.onclick=()=>play.blur()
-   intro.addEventListener('animationend',e=>{if(e.target===intro)play.remove()})
-  }
+ speaker.onclick=()=>{
+  prefs.sound=speaker.getAttribute('aria-pressed')!=='true'
+  persist()
+  if(prefs.sound)replay()
+  else{silence();setSpeaker(false)}
  }
+ skip.onclick=endIntro
+ intro.addEventListener('animationend',e=>{if(e.target===intro)endIntro()})
+ window.addEventListener('pagehide',endIntro)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!intro.hidden)endIntro()})
+ if(paused||prefs.motion===false||location.hash)intro.hidden=true
+ else if(prefs.sound&&window.AudioContext)sound(true)
  const accountBar=()=>'<div class="fx-account">'+action('login',t('Üyelik','Account'))+action('settings',t('Ayarlar','Settings'))+'</div>'
  function login(){
   sheet('UP-HB TV · '+t('Önizleme','Preview'),t('Kendi profilin','Your profile'),`
@@ -114,7 +148,7 @@ window.tvTools=(()=>{
    ${toggle('next','Sonraki bölümü otomatik oynat','Autoplay next episode',prefs.next)}
    ${toggle('motion','Hareketli önizlemeler','Motion previews',!paused)}
    ${toggle('sound','Projektör sesi','Projector sound',prefs.sound)}
-   <p class="fx-note">${t('Otomatik ses için tarayıcı izni gerekebilir.','Your browser may limit autoplay with sound.')}</p>
+   <p class="fx-note">${t('Açılış sessiz kalırsa sağ alttaki hoparlör simgesine dokun.','Your browser may limit autoplay with sound.')}</p>
    ${action('replay',t('▶　Projektörlü açılışı dene','▶　Try projector intro'))}
    <h3>${t('Bildirimler ve gizlilik','Notifications and privacy')}</h3>
    ${toggle('news','Uygulama içi bildirimler','In-app notifications',prefs.news)}
@@ -272,7 +306,7 @@ window.tvTools=(()=>{
   if(!k)return
   prefs[k]=e.target.checked
   if(k==='motion'){paused=!prefs[k];motion()}
-  if(k==='sound'&&prefs.sound)sound()
+  if(k==='sound'){if(prefs.sound)sound();else silence()}
   if(!persist())status(t('Ayarlar kaydedilemedi.','Unable to save.'))
   badge()
  })

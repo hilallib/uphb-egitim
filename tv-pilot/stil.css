@@ -498,9 +498,9 @@ nav button:is(:nth-child(2),:nth-child(4),#creatorsNav){color:var(--tab)}
 
 #intro img{animation:none}
 #intro{background:radial-gradient(ellipse at 50% 45%,#10152a,#020208 61%)}
-#intro.fx-replay{display:grid;animation:fxfade 2s both}
-@keyframes fxfade{0%,78%{visibility:visible;opacity:1}100%{visibility:hidden;opacity:0}}
-@media(prefers-reduced-motion:reduce){#intro.fx-replay{display:none}}
+#intro,#intro.fx-replay{display:grid;pointer-events:auto;animation:fxfade 4.35s both}
+@keyframes fxfade{0%,86%{visibility:visible;opacity:1}100%{visibility:hidden;opacity:0}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}#intro.fx-replay{display:grid}}
 header [data-fx]{position:relative}
 header .unread:after{content:'';width:8px;height:8px;border-radius:50%;background:#ff8bc9;position:absolute;top:6px;right:7px;box-shadow:0 0 7px #ff82cc99}
 @media(max-width:389px){body header,body:has(.hero) header{gap:4px;padding-inline:12px}body header button:not(#brand),body:has(.hero) header button:not(#brand){width:39px;height:39px}body header #brand img,body:has(.hero) header #brand img{width:57px}}
@@ -534,6 +534,9 @@ header .unread:after{content:'';width:8px;height:8px;border-radius:50%;backgroun
 .fx [hidden]{display:none}
 #alert .fx-btn{color:white}
 
-#intro .fx-btn{position:absolute;bottom:15%;width:auto;pointer-events:auto;padding-inline:24px}
+#intro .reel-controls{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));right:calc(18px + env(safe-area-inset-right));display:flex;gap:8px}
+.reel-controls button{width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #ffffff30;background:#ffffff08;color:#d0d2df}
+.reel-controls button[aria-pressed=true]{color:#ffe484;border-color:#ffe48470}
+@media(max-height:560px){#intro img{width:min(42svh,50vw)}}
 #intro[hidden]{display:none}
 .fx-share canvas{max-height:48svh;object-fit:contain}
