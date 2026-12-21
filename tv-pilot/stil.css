@@ -534,9 +534,6 @@ header .unread:after{content:'';width:8px;height:8px;border-radius:50%;backgroun
 .fx [hidden]{display:none}
 #alert .fx-btn{color:white}
 
-#intro .reel-controls{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));right:calc(18px + env(safe-area-inset-right));display:flex;gap:8px}
-.reel-controls button{width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #ffffff30;background:#ffffff08;color:#d0d2df}
-.reel-controls button[aria-pressed=true]{color:#ffe484;border-color:#ffe48470}
 @media(max-height:560px){#intro img{width:min(42svh,50vw)}}
 #intro[hidden]{display:none}
 .fx-share canvas{max-height:48svh;object-fit:contain}

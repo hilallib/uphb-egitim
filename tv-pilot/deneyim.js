@@ -58,22 +58,7 @@ window.tvTools=(()=>{
  let machine
  const intro=$('#intro')
 
- const controls=document.createElement('div')
- controls.className='reel-controls'
- const speaker=document.createElement('button'),skip=document.createElement('button')
- speaker.type=skip.type='button'
- const reelIcon=path=>`<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
- skip.setAttribute('aria-label',t('Açılışı geç','Skip intro'))
- skip.innerHTML=reelIcon('M5 5l11 7-11 7zM19 5v14')
- const setSpeaker=on=>{
-  speaker.setAttribute('aria-label',t('Projektör sesi','Projector sound'))
-  speaker.innerHTML=reelIcon('M3 9h4l5-4v14l-5-4H3z '+(on?'M15 8q4 4 0 8M18 5q7 7 0 14':'M16 9l6 6m0-6-6 6'))
-  speaker.setAttribute('aria-pressed',String(on))
- }
- setSpeaker(false)
- controls.append(speaker,skip)
- intro.append(controls)
- intro.removeAttribute('aria-hidden')
+ let introSoundStarted=false
  function silence(){
   const ac=machine
   machine=null
@@ -86,7 +71,7 @@ window.tvTools=(()=>{
  }
  function sound(automatic=false){
   silence()
-  setSpeaker(false)
+  introSoundStarted=false
   try{
    const ac=machine=new AudioContext()
    const release=()=>{if(machine===ac)silence()}
@@ -98,7 +83,7 @@ window.tvTools=(()=>{
    if(automatic&&ac.state==='suspended')setTimeout(()=>{if(ac.state!=='running')release()},180)
    ac.resume().then(()=>{
     if(machine!==ac||ac.state!=='running')return
-    setSpeaker(true)
+    introSoundStarted=true
     src.start()
     setTimeout(release,4300)
    }).catch(release)
@@ -116,16 +101,9 @@ window.tvTools=(()=>{
   intro.style.animation=''
   sound()
  }
- speaker.onclick=()=>{
-  prefs.sound=speaker.getAttribute('aria-pressed')!=='true'
-  persist()
-  if(prefs.sound)replay()
-  else{silence();setSpeaker(false)}
- }
- intro.addEventListener('click',e=>{
-  if(!intro.hidden&&!controls.contains(e.target)&&prefs.sound&&speaker.getAttribute('aria-pressed')!=='true')replay()
+ intro.addEventListener('click',()=>{
+  if(!intro.hidden&&prefs.sound&&!introSoundStarted&&window.AudioContext)replay()
  })
- skip.onclick=endIntro
  intro.addEventListener('animationend',e=>{if(e.target===intro)endIntro()})
  window.addEventListener('pagehide',endIntro)
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!intro.hidden)endIntro()})
