@@ -69,7 +69,7 @@ window.tvTools=(()=>{
   silence()
   syncHero()
  }
- function sound(automatic=false){
+ function sound(){
   silence()
   introSoundStarted=false
   try{
@@ -80,7 +80,7 @@ window.tvTools=(()=>{
    const src=ac.createBufferSource()
    src.buffer=buf;src.connect(ac.destination)
    src.onended=release
-   if(automatic&&ac.state==='suspended')setTimeout(()=>{if(ac.state!=='running')release()},180)
+   // Keep pending audio available until endIntro, even on slow device startup.
    ac.resume().then(()=>{
     if(machine!==ac||ac.state!=='running')return
     introSoundStarted=true
@@ -108,7 +108,7 @@ window.tvTools=(()=>{
  window.addEventListener('pagehide',endIntro)
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!intro.hidden)endIntro()})
  if(paused||prefs.motion===false||location.hash)intro.hidden=true
- else if(prefs.sound&&window.AudioContext)sound(true)
+ else if(prefs.sound&&window.AudioContext)sound()
  const accountBar=()=>'<div class="fx-account">'+action('login',t('Üyelik','Account'))+action('settings',t('Ayarlar','Settings'))+'</div>'
  function login(){
   sheet('UP-HB TV · '+t('Önizleme','Preview'),t('Kendi profilin','Your profile'),`
@@ -129,7 +129,7 @@ window.tvTools=(()=>{
    ${toggle('next','Sonraki bölümü otomatik oynat','Autoplay next episode',prefs.next)}
    ${toggle('motion','Hareketli önizlemeler','Motion previews',!paused)}
    ${toggle('sound','Projektör sesi','Projector sound',prefs.sound)}
-   <p class="fx-note">${t('Açılış sessiz kalırsa sağ alttaki hoparlör simgesine dokun.','Your browser may limit autoplay with sound.')}</p>
+   <p class="fx-note">${t('Projektör sesi açıkken tarayıcı otomatik sesi engellerse açılış sırasında logoya dokun.','If projector sound is on and autoplay is blocked, tap the logo during the intro.')}</p>
    ${action('replay',t('▶　Projektörlü açılışı dene','▶　Try projector intro'))}
    <h3>${t('Bildirimler ve gizlilik','Notifications and privacy')}</h3>
    ${toggle('news','Uygulama içi bildirimler','In-app notifications',prefs.news)}
