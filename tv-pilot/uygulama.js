@@ -166,13 +166,21 @@ function hero(i){
  <div class=copy><div class=eyebrow><span class="originalsLogo" aria-hidden="true"></span><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></div><div class="originalNote">Hilal Baktaş imzalı özgün film ve diziler</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
  <div class=dots data-count="${String(index+1).padStart(2,'0')} / ${featured.length}">${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`
  audioLabel();syncHero(true)
+ h.onclick=e=>{
+  if(e.defaultPrevented||!h.contains(e.target)||e.target.closest('button,a,.dots'))return
+  hero(index+1)
+ }
  let start
+ h.ontouchcancel=()=>{start=null}
  h.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null
  h.ontouchend=e=>{
   if(!start)return
   const end=e.changedTouches[0],dx=start.clientX-end.clientX,dy=start.clientY-end.clientY
   start=null
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))hero(index+Math.sign(dx))
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){
+   if(e.cancelable)e.preventDefault()
+   hero(index+Math.sign(dx))
+  }
  }
  clearInterval(timer)
  timer=setInterval(()=>{if(!paused&&!document.hidden&&!modal.open&&h.getBoundingClientRect().bottom>140&&!activeCard&&(!h.contains(document.activeElement)||document.activeElement.matches(".sound:not(:focus-visible)")))hero(index+1)},9000)
