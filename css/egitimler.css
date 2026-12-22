@@ -141,9 +141,9 @@
 @media (prefers-reduced-motion: reduce) { .kitap-kutu, .eg-afis::before { transition: none; } .yk, .yh, .sekmeli .ed-b { animation: none; } }
 
 /* Eğitim iletişim bağlantıları */
-.ed-btn:has(.wa-elma), .eg-btn:has(.wa-elma) { gap: 8px; text-align: center; line-height: 1.25; font-size: 16px; }
-.ed-btn img.wa-elma, .eg-btn img.wa-elma { width: 32px; height: 32px; flex: none; border-radius: 0; }
-.ed-hizli .ed-btn:has(.wa-elma) { padding: 5px 14px; }
+.ed-btn:has(.wa-academy), .eg-btn:has(.wa-academy) { gap: 8px; text-align: center; line-height: 1.25; font-size: 16px; }
+.ed-btn img.wa-academy, .eg-btn img.wa-academy { width: 32px; height: 32px; flex: none; border-radius: 50%; padding: 2px; box-sizing: border-box; background: white; object-fit: contain; }
+.ed-hizli .ed-btn:has(.wa-academy) { padding: 5px 14px; }
 
 .eg-evren { display:flex; align-items:center; gap:8px; width:fit-content; max-width:100%; margin-top:12px; min-height:44px; font-size:16px; font-weight:700; line-height:1.25; color:var(--mavi); text-decoration:underline; text-underline-offset:4px; }
 .ed-bas .eg-evren { color:#fff; }
