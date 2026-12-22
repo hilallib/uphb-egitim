@@ -68,8 +68,8 @@ main{padding-top:calc(123px + env(safe-area-inset-top))}
 .poster:after,.seriesTop:after{content:'';inset:0;position:absolute;background:linear-gradient(153deg,#03010cca,transparent 37%),linear-gradient(0deg,#020107fa,#0e0a1888 23%,transparent 56%);box-shadow:inset 0 0 0 1px #ffffff21;border-radius:inherit;z-index:-1}
 .poster img.scene,.seriesTop .scene{width:100%;height:100%;inset:0;object-fit:cover;position:absolute;z-index:-2;margin:0;border-radius:0;object-position:var(--focus,50% 40%)}
 .art-0{--focus:50% 22%}.art-2{--focus:84% 50%}.art-4{--focus:42% 50%}.art-5{--focus:45% 50%}.art-6{--focus:28% 50%}.art-7{--focus:65% 50%}.art-8{--focus:52% 50%}
-.art-1 .scene,.hero.art-1>img{object-position:0 14%;transform-origin:0 14%;transform:scale(1.86)}
-.hero.art-1>img{object-position:0 24%;transform-origin:0 0;transform:scale(1.7)}
+.art-1 .scene,.hero-media.art-1>img{object-position:0 14%;transform-origin:0 14%;transform:scale(1.86)}
+.hero-media.art-1>img{object-position:0 24%;transform-origin:0 0;transform:scale(1.7)}
 .poster .seal,.seriesTop .seal{width:26%;height:auto;position:absolute;left:7%;top:5%;aspect-ratio:auto;margin:0;background:none;border-radius:0;filter:drop-shadow(0 1px 3px #000)}
 .poster b{position:absolute;inset:auto 6% 7%;font:normal 15cqw/1 Georgia,serif;color:white;text-shadow:0 2px 6px #000;letter-spacing:-.045em;text-wrap:balance}
 .art-1 .poster b{font-size:13.5cqw}
@@ -330,14 +330,27 @@ dialog:has(.bs-page) article{padding-bottom:calc(10px + env(safe-area-inset-bott
 .sc-season{display:block;width:max-content}
 .sc-logo>span{background:#080c18;border-radius:4px 0 0 4px}
 
+/* Stable dark backdrop and a quiet dissolve. Keep controls above both frames. */
+.hero,.hero *{-webkit-tap-highlight-color:transparent}
+.hero-media{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:#070911}
+.hero-media.waiting{opacity:0}
+.hero-media video{opacity:0;transition:opacity .34s ease-in-out}
+.hero-media video.ready{opacity:1}
+.hero button:active{opacity:.82}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motionOff) .hero .copy :is(h1,p){animation:hero-title .32s ease-out}
+}
+@keyframes hero-title{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero-media video{transition:none}}
+
 /* UP-HB TV — ana ekran çalışması */
 body:has(.hero){--a:#5bf6ea;--p:clamp(18px,5vw,108px)}
 body:has(.hero) header{padding-top:calc(15px + env(safe-area-inset-top));background:linear-gradient(#05040b99,transparent)}
 body:has(.hero) header button:not(#brand){width:44px;height:44px;backdrop-filter:blur(12px);background:#08091480;border-color:#ffffff40}
 body:has(.hero) #brand img{width:clamp(68px,17vw,88px)}
 .hero{min-height:clamp(465px,66svh,850px);padding-bottom:74px;background:#070911}
-.hero>img,.hero>video{object-position:50% 30%}
-.hero>img{filter:none}
+.hero-media>img,.hero-media>video{object-position:50% 30%}
+.hero-media>img{filter:none}
 .hero:after{background:linear-gradient(0deg,#09090c 0%,#080910fa 6%,#080912d9 30%,#0809101a 66%,transparent 80%)}
 .hero .copy{width:100%;text-shadow:0 2px 15px #05050a}
 .hero .eyebrow{font-size:11px;letter-spacing:.16em;color:#ffadd9;display:flex;gap:8px;align-items:center}
@@ -377,7 +390,7 @@ body:has(.hero) .collection{flex-basis:35vw}
 }
 @media(min-width:681px){
 .hero{padding-top:156px}
-.hero>img,.hero>video{left:auto;width:70%;object-position:center 35%}
+.hero-media>img,.hero-media>video{left:auto;width:70%;object-position:center 35%}
 .hero:after{background:linear-gradient(0deg,#09090c,transparent 38%),linear-gradient(90deg,#080912 0%,#080912 30%,#08091291 51%,transparent 84%)}
 .hero .copy{width:48%}
 .hero .originalNote,.hero p{font-size:17px}
@@ -386,7 +399,7 @@ body:has(.hero) .collection{flex-basis:35vw}
 }
 @media(max-width:350px){.hero .pill{font-size:13px;padding:0 8px}.hero .originalNote{font-size:12px}.hero .dots{width:71vw}}
 @media(max-width:680px){
-.hero.art-0>img{object-position:50% 80%}
+.hero-media.art-0>img{object-position:50% 80%}
 .hero:after{background:linear-gradient(0deg,#09090c 0%,#080910fa 6%,#080912e3 32%,#0809108c 55%,transparent 77%)}
 body:has(.hero) .rail .collection{flex-basis:clamp(111px,min(33vw,14svh),165px)}
 body:has(.hero) .poster b{font-size:14cqw}

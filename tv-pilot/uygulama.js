@@ -58,7 +58,7 @@ function audioLabel(){
  b.querySelector('path:last-child').setAttribute('d',audible?'M15 8q4 4 0 8M18 5q7 7 0 14':'M16 9l6 6m0-6-6 6')
 }
 function syncHero(reset=false){
- const h=$('.hero'),v=h?.querySelector('video')
+ const h=$('.hero'),v=h?.querySelector('.hero-media:not(.past) video')
  const visible=h&&!document.querySelector("#intro.fx-replay:not([hidden])")&&!document.hidden&&!modal.open&&!paused&&navigator.onLine&&h.getBoundingClientRect().bottom>Math.min(240,h.offsetHeight*.5)
  if(!visible||activeCard){themeAudio.pause();v?.pause();return}
  if(v?.paused)v.play().catch(()=>{})
@@ -156,19 +156,70 @@ const covers=[10,1,3,4,0,2,5,6,7,8,9].map(n=>groups[n][0])
 const featured=[...new Set([10,0,1,4,3,2,...groups.keys()])]
  .filter(n=>groups[n]?.length)
  .map(n=>n===3?groups[n].at(-1):groups[n][0])
+// Keep the outgoing frame under the incoming one until the new media is ready.
+function heroMedia(h,x){
+ const moving=!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const previous=h.querySelector('.hero-media:not(.past)')
+ previous?.querySelector('video')?.pause()
+ previous?.classList.add('past')
+ for(const el of [...h.children]){
+  if(!moving||!el.matches('.hero-media')||el.classList.contains('waiting'))el.remove()
+ }
+ const layer=document.createElement('div')
+ layer.className='hero-media art-'+x.n
+ layer.setAttribute('aria-hidden','true')
+ const blend=moving&&h.children.length>0
+ if(blend)layer.classList.add('waiting')
+ const cover=new Image()
+ cover.alt=''
+ const reveal=()=>{
+  if(!layer.classList.contains('waiting'))return
+  layer.classList.remove('waiting')
+  const fade=layer.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-in-out'})
+  fade.onfinish=()=>{
+   if(!layer.isConnected)return
+   while(layer.previousElementSibling)layer.previousElementSibling.remove()
+  }
+ }
+ cover.onload=cover.onerror=reveal
+ cover.src=poster(x)
+ layer.append(cover)
+ if(x.clip&&navigator.onLine&&!paused&&!modal.open){
+  const video=document.createElement('video')
+  video.muted=video.autoplay=video.loop=video.playsInline=true
+  video.onplaying=()=>{
+   if(layer.classList.contains('past'))return
+   video.classList.add('ready')
+   reveal()
+  }
+  video.onerror=()=>video.remove()
+  video.src=clip(x)
+  layer.append(video)
+ }
+ h.append(layer)
+}
 function hero(i){
  stopCard();themeAudio.pause()
  index=(i+featured.length)%featured.length
  const x=featured[index],h=$('.hero')
  h.className="hero art-"+x.n
- h.innerHTML=`<img alt="" src="${poster(x)}">${x.clip&&navigator.onLine&&!paused&&!modal.open?'<video autoplay muted loop playsinline src="'+clip(x)+'"></video>':''}
+ h.setAttribute('aria-label','Öne çıkan diziler. Sol taraf önceki, sağ taraf sonraki dizi.')
+ heroMedia(h,x)
+ h.insertAdjacentHTML('beforeend',`
  ${!paused&&navigator.onLine?'<button class="sound" onclick="toggleSound()"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path/></svg></button>':''}
  <div class=copy><div class=eyebrow><span class="originalsLogo" aria-hidden="true"></span><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></div><div class="originalNote">Hilal Baktaş imzalı özgün film ve diziler</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
- <div class=dots data-count="${String(index+1).padStart(2,'0')} / ${featured.length}">${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`
+ <div class=dots data-count="${String(index+1).padStart(2,'0')} / ${featured.length}">${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`)
  audioLabel();syncHero(true)
  h.onclick=e=>{
   if(e.defaultPrevented||!h.contains(e.target)||e.target.closest('button,a,.dots'))return
-  hero(index+1)
+  const rect=h.getBoundingClientRect()
+  hero(index+(e.clientX<rect.left+rect.width/2?-1:1))
+ }
+ h.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  hero(index+(e.key==='ArrowLeft'?-1:1))
+  h.querySelector('.dots .active').focus({preventScroll:true})
  }
  let start
  h.ontouchcancel=()=>{start=null}
@@ -221,7 +272,7 @@ function go(n){
 }
 let activeSlot=null
 function stop(){activeSlot=null;window.tvTools?.cancelNext();remember();currentId=null;clearInterval(ticker);if(player?.destroy)player.destroy();player=null}
-function show(html){stopCard();themeAudio.pause();stop();article.innerHTML=html;modal.showModal();modal.scrollTop=0;$('.hero video')?.pause()}
+function show(html){stopCard();themeAudio.pause();stop();article.innerHTML=html;modal.showModal();modal.scrollTop=0;$('.hero-media:not(.past) video')?.pause()}
 const worlds=[
  ['#ffde65','Bodrum · Dikey dizi','Saat 04.07. Bodrum’da bir avluda, müzik kutusu valsin son notasından hemen önce susar. Hilde, eksik notanın peşine düşer.','Hilde'],
  ['#efb4ff','Kadın filozoflar','Hypatia’dan Sor Juana’ya, kadın filozoflar kendi çağlarının sorularıyla karşımıza çıkıyor. Bir düşünceyi savunmanın bedeli neydi?','Konuklar'],
