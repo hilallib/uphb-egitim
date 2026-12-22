@@ -16,21 +16,21 @@
   const style = document.createElement('style')
   style.textContent = `
   #hb-contact{position:fixed;right:25px;bottom:calc(24px + env(safe-area-inset-bottom));width:50px;height:50px;z-index:990;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 34% 22%,#32e695,#008859 75%);box-shadow:0 0 0 1px #baffecb0,0 0 24px #05ec9866,0 6px 22px #0009;transition:transform .35s}
-  img.wa-academy{box-sizing:border-box;object-fit:contain;background:white;border-radius:50%;padding:2px;flex:none}
+  img.wa-academy{box-sizing:border-box;object-fit:contain;background:transparent;padding:0;width:26px;height:26px;flex:none;filter:drop-shadow(0 1px 1px #07072266)}
   #hb-contact svg{width:67%;height:67%}
   #hb-contact:before{content:'';position:absolute;inset:24% -19%;border:1px solid #93ffe78c;border-radius:50%;transform:rotate(-34deg);pointer-events:none}
   #hb-contact:is(:hover,:focus-visible,.moving){transform:translateY(-4px) scale(1.06)}
   #hb-contact:focus-visible{outline:2px solid white;outline-offset:5px}
   #hb-contact.academy{width:92px;height:98px;right:30px;bottom:36px;background:none;box-shadow:none}
   #hb-contact.academy:before{display:none}
-  #hb-contact img{position:absolute;width:90%;height:auto;aspect-ratio:1;max-width:none;box-sizing:border-box;padding:0;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #20cfff88,0 4px 16px #02091f55,0 0 20px #1698fa40;pointer-events:none}
-  #hb-contact.academy svg{position:absolute;width:30px;height:30px;padding:4px;box-sizing:border-box;background:#008654;border-radius:50%;box-shadow:0 0 18px #32ffb788;bottom:-2px;right:-5px;border:2px solid white}
+  #hb-contact img{position:absolute;width:76%;height:auto;aspect-ratio:1;max-width:none;box-sizing:border-box;padding:0;object-fit:contain;background:transparent;filter:drop-shadow(0 1px 2px #07162e73);pointer-events:none}
+  #hb-contact.academy svg{position:absolute;width:30px;height:30px;padding:4px;box-sizing:border-box;background:#008654;border-radius:50%;box-shadow:0 0 18px #32ffb788;bottom:1px;right:0;border:1px solid #ffffffa6}
   body:has(#ffcDugme) #hb-contact{bottom:124px}
   body:has(#ffcPanel:not([hidden]),#mobileMenu.open,.holo-lb.show,dialog[open]) #hb-contact{visibility:hidden}
   @media(max-width:860px){
     #hb-contact{width:44px;height:44px;right:18px}
     #hb-contact.academy{width:63px;height:68px;right:20px}
-    #hb-contact.academy svg{width:25px;height:25px;right:-5px}
+    #hb-contact.academy svg{width:22px;height:22px;right:-1px}
     body:has(.cerez) #hb-contact.academy{bottom:25px;height:62px}
   }
   /* Sağ alt köşeyi PDF eklentisine, Sophia'nın üstünü iletişime ayır. */

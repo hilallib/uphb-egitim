@@ -142,7 +142,7 @@
 
 /* Eğitim iletişim bağlantıları */
 .ed-btn:has(.wa-academy), .eg-btn:has(.wa-academy) { gap: 8px; text-align: center; line-height: 1.25; font-size: 16px; }
-.ed-btn img.wa-academy, .eg-btn img.wa-academy { width: 32px; height: 32px; flex: none; border-radius: 50%; padding: 2px; box-sizing: border-box; background: white; object-fit: contain; }
+.ed-btn img.wa-academy, .eg-btn img.wa-academy { width: 26px; height: 26px; flex: none; padding: 0; background: transparent; object-fit: contain; filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 1px 0.6px #17073d99); }
 .ed-hizli .ed-btn:has(.wa-academy) { padding: 5px 14px; }
 
 .eg-evren { display:flex; align-items:center; gap:8px; width:fit-content; max-width:100%; margin-top:12px; min-height:44px; font-size:16px; font-weight:700; line-height:1.25; color:var(--mavi); text-decoration:underline; text-underline-offset:4px; }
