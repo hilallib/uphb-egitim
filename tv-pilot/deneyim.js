@@ -312,7 +312,7 @@ window.tvTools=(()=>{
  function visit(n,kind='tab',args=[],tab=route.tab){
   if(restoring||location.protocol==='file:')return
   const same=route.page===n&&route.kind===kind&&route.tab===tab
-  if(same&&args[0]===route.args[0]&&args[1]===route.args[1])return
+  if(same&&args[0]===route.args[0]&&JSON.stringify(args)===JSON.stringify(route.args))return
   const replace=same&&kind==='series'&&args[0]===route.args[0]
   const next={...tabState(n,tab),kind,args,depth:kind==='tab'?0:route.depth+Number(!replace)}
   history[replace?'replaceState':'pushState'](next,'',cleanUrl())
@@ -339,6 +339,8 @@ window.tvTools=(()=>{
     if(next.page!==4)go(next.page)
     else sosyal.openTab(next.tab)
    }
+   if(next.kind==='collection')collection(...next.args)
+   if(next.kind==='festival')festival()
    if(next.kind==='series')series(...next.args)
    if(next.kind==='character')character(...next.args)
    if(next.kind==='film'&&byId(next.args[0]))film(...next.args)

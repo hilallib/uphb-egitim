@@ -48,7 +48,7 @@ const studio=(()=>{
   <button class="pill primary" id=newFilm>＋ Taslak oluştur</button></div>
   <img alt="" src="simgeler/kalp.svg"></div>
   <p class=local>Başvurular yakında açılacak. Taslağın bu cihazda kalır, yönetime gönderilmez.</p><div class=bar><h2>Taslaklarım</h2><small>${list.length} film</small></div>
-  <div id=drafts></div>
+  <div id=drafts></div>${submissionList(list)}${festivalInvite()}
   <p class=local>Tarayıcı verilerini silersen taslakların da silinir. Film kartını cihazına indirebilirsin.</p></section>`
   $('#newFilm').onclick=()=>edit()
   for(const d of list){
@@ -98,6 +98,7 @@ const studio=(()=>{
    return true
   }
   function changed(){
+   delete d.review
    session.dirty=true;clearTimeout(session.timer)
    status.textContent='Kaydediliyor…';session.timer=setTimeout(commit,450)
   }
@@ -153,7 +154,19 @@ const studio=(()=>{
   paint()
  }
  window.addEventListener('pagehide',()=>{if(editor?.dirty)editor.commit()})
- return {home,leave,drafts,art}
+ function review(index){
+  const list=drafts(),d=list[index]
+  if(!d)return
+  if(d.review)delete d.review
+  else{
+   if(!d.title?.trim()||!d.author?.trim()||!youtube(d.url)){alert('Film adı, yönetmen imzası ve geçerli bir YouTube bağlantısı ekle.');return}
+   d.review='pending'
+  }
+  if(!store(list)){alert('Cihazda yer açılamadı.');return}
+  if(page===3)home()
+  else sosyal.refresh()
+ }
+ return {home,leave,drafts,art,review}
 })()
 
 // Yerel kart çıktısı. Bağlantı, video kimliği ve yönetmen notu görsele eklenmez.

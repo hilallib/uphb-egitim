@@ -15,16 +15,17 @@ const sosyal=(()=>{
  }
  const creator=()=>'<button class="c-name" data-person><img class="c-hat" src="simgeler/kalp.svg" alt="">Hilal Baktaş <span>↗</span></button>'
  function works(arr){
-  return '<div class="c-works">'+arr.map(x=>'<div><button class="c-film" onclick="film(\''+x.id+'\')"><img loading="lazy" src="'+(x.added?img(x):poster(x))+'" alt=""><small>'+esc(names[x.n])+'</small><b>'+esc(x.title)+'</b></button>'+heart(x.id)+'</div>').join('')+'</div>'
+  return '<div class="c-works">'+arr.map(x=>'<div><button class="c-film" onclick="film(\''+x.id+'\')"><img loading="lazy" src="'+img(x)+'" alt=""><small>'+esc(names[x.n])+'</small><b>'+esc(x.title)+'</b></button>'+heart(x.id)+'</div>').join('')+'</div>'
  }
  const localFollow=()=>'<div class=c-local>'+follow()+'<small>Yalnızca bu tarayıcıda</small></div>'
- const spotlight=()=>'<div class="c-feature"><img class="c-cover" src="'+poster(groups[6][0])+'" alt=""><div class="c-feature-text"><span class="eyebrow"><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></span><h2>Hilal Baktaş</h2><p>'+groups.length+' seri　·　'+films.length+' video</p><div class=actions>'+localFollow()+'<button class=pill data-person>Profili gör ↗</button></div></div></div>'
+ const spotlight=()=>'<div class="c-feature"><img class="c-cover" src="'+poster(groups[6][0])+'" alt=""><div class="c-feature-text"><span class="eyebrow"><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></span><h2>Hilal Baktaş <span class="sc-seal" aria-label="UP-HB TV resmî yönetmen profili">✓ UP-HB TV</span></h2><p>'+groups.length+' seri　·　'+films.length+' video</p><div class=actions>'+localFollow()+'<button class=pill data-person>Profili gör ↗</button></div></div></div>'
  const roles=['Yönetmen','Senarist','Animatör','Kurgucu','Yapımcı','Ses tasarımcısı','Görüntü yönetmeni','İzleyici']
  const validImage=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s||'')
  const hat='<img class="c-avatar c-hat" src="simgeler/kalp.svg" alt="UP-HB TV">'
  const badges=list=>'<div class="c-badges">'+list.map(t=>t==='UP-Originals'?'<span><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></span>':'<span>'+esc(t)+'</span>').join('')+'</div>'
  let shelf='series',returnTab='kesfet'
  function shelfHTML(){
+  if(shelf==='films')return works(films.filter(x=>!x.extra))
   if(shelf==='backstage')return backstageShelf()
   if(shelf==='people')return castRail(cast,'Karakterler')
   if(shelf==='picks')return works([groups[6][0],groups[0][0],groups[1][0],groups[5][0],groups[9][2],groups[8][0]])
@@ -32,14 +33,14 @@ const sosyal=(()=>{
  }
  function director(){
   const hero=groups[6][0]
-  const sections=[['series','Diziler'],['picks','Seçki'],['people','Karakterler'],['backstage','Kamera arkası']]
+  const sections=[['series','Diziler'],['films','Filmografi'],['picks','Seçki'],['people','Karakterler'],['backstage','Kamera arkası']]
   return `<button class="c-back" data-tab="${returnTab}">‹ Yönetmenlere dön</button>
    <div class="c-profile c-director">
     <div class="c-banner"><img src="${poster(hero)}" alt="">
     ${!paused&&navigator.onLine&&!navigator.connection?.saveData?'<video muted autoplay playsinline loop src="'+clip(hero)+'"></video>':''}
     <button onclick="series(6)">Yazarın Masası ↗</button></div>
     <div class="c-identity">${hat}${localFollow()}</div>
-    <div class="c-details"><h2>Hilal Baktaş</h2>
+    <div class="c-details"><h2>Hilal Baktaş <span class="sc-seal" aria-label="UP-HB TV resmî yönetmen profili">✓ UP-HB TV</span></h2>
     ${badges(['Yönetmen','Senarist','UP-Originals'])}
     <p>Yazdığım karakterler bazen ekranı aşıp evime geliyor. Hilde eski bir dosyayı arıyor, Sofi sorularıyla peşimi bırakmıyor. Yazarın Masası’nda onlarla aynı hikâyenin içindeyim.</p>
     <div class="c-numbers"><span><b>${groups.length}</b> dizi</span><span><b>${films.length}</b> video</span><span><b>${cast.length}</b> karakter profili</span></div></div></div>
@@ -57,19 +58,20 @@ const sosyal=(()=>{
     <div class="c-details"><h2>${esc(p?.name||'Profilini oluştur')}</h2>
     ${badges(p?.roles?.length?p.roles:p?['İzleyici']:[])}
     <p>${esc(p?.bio||(p?'':'Adını ya da rumuzunu seç. Hikâyeni anlat ve filmlerini bir araya getir.'))}</p>
-    ${preview?'':'<div class=c-stats><button data-tab="takip">'+Number(state.follow)+' takip</button><span>'+state.likes.length+' beğeni</span></div>'}</div>
+    ${preview?'':'<div class=c-stats><button data-tab="takip">'+Number(state.follow)+' takip edilen</button><button data-followers>Takipçilerim ↗</button><span>'+state.likes.length+' beğeni</span></div>'}</div>
    </section>
    <div class="c-portfolio-title"><h2>Portfolyo</h2>${p&&!preview?'<button data-tab="preview">Önizle ↗</button>':''}</div>
-   ${chosen.length?chosen.map((d,i)=>`<button class="row c-draft" data-project="${i}">${studio.art(d)}<span><small>${esc(d.genre||'Film')} · Taslak</small><b>${esc(d.title||'İsimsiz film')}</b></span><em>↗</em></button>`).join(''):'<p>'+(preview?'Henüz bir film seçilmedi.':drafts.length?'Profili düzenlerken göstermek istediğin film taslaklarını seçebilirsin.':'İlk film kartını UP-Studios’ta hazırla.')+'</p>'}
+   ${chosen.length?chosen.map((d,i)=>`<button class="row c-draft" data-project="${i}">${studio.art(d)}<span><small>${esc(d.genre||'Film')} · ${d.review?'Onay bekliyor · Deneme':'Taslak'}</small><b>${esc(d.title||'İsimsiz film')}</b></span><em>↗</em></button>`).join(''):'<p>'+(preview?'Henüz bir film seçilmedi.':drafts.length?'Profili düzenlerken göstermek istediğin film taslaklarını seçebilirsin.':'İlk film kartını UP-Studios’ta hazırla.')+'</p>'}
    ${preview?'':'<button class="c-studio-go" onclick="go(3)">UP-Studios · Film atölyesine git ↗</button>'}
    <p class="c-note">Bu seçki yalnızca senin ekranında görünür. Taslaklar yönetime gönderilmez. Katalogda yayın için yönetici onayı gerekir.</p>
+   ${preview?'':submissionList(drafts)+awardShelf(drafts)}
    ${preview?'':'<h2>Beğendiklerim</h2>'+(state.likes.length?works(state.likes.map(byId).filter(Boolean)):'<p>Filmlerde kalbe dokunduğunda burada görünecekler.</p>')}`
  }
  function project(i){
   const drafts=studio.drafts()
   const d=state.profile.films.map(id=>drafts.find(v=>v.id===id)).filter(Boolean)[i]
   if(!d)return
-  show(`<div class="c-draft-detail">${studio.art(d)}<small>${esc(d.genre||'Film')} · Özel taslak</small><h2>${esc(d.title||'İsimsiz film')}</h2><b>${esc(d.author||state.profile.name)}</b><p>${esc(d.note||'')}</p></div>`)
+  show(`<div class="c-draft-detail">${studio.art(d)}<small>${esc(d.genre||'Film')} · ${d.review?"Onay bekliyor · Deneme":"Özel taslak"}</small><h2>${esc(d.title||'İsimsiz film')}</h2><b>${esc(d.author||state.profile.name)}</b><p>${esc(d.note||'')}</p></div>`)
  }
  function render(){
   const tabs=[['kesfet','Keşfet'],['takip','Takip ettiklerim'],['ben','Profilim']]
@@ -153,9 +155,9 @@ const sosyal=(()=>{
   oldGo(n)
   if(n===1&&!$('.c-goto'))$('main input')?.insertAdjacentHTML('beforebegin','<button class="c-goto" data-tab="kesfet"><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span> · Yönetmenleri keşfet ↗</button>')
  }
- film=function(id,play=false,guest=false,person=null,auto=play){
+ film=function(id,play=false,guest=false,person=null,auto=play,queue=null){
   id=libraryId(id)
-  oldFilm(id,play,guest,person,auto)
+  oldFilm(id,play,guest,person,auto,queue)
   if($('#fav'))$('#fav').parentElement.insertAdjacentHTML('afterend','<div class=c-person>'+creator()+heart(id)+'</div>')
  }
  document.addEventListener('click',e=>{
@@ -168,6 +170,7 @@ const sosyal=(()=>{
   }
   if(b.hasAttribute('data-project'))project(Number(b.dataset.project))
   if(b.dataset.tab)openTab(b.dataset.tab)
+  if(b.hasAttribute('data-followers'))show('<section class="sc-sheet"><h2>Takipçilerim</h2><p>Bu profil yalnızca bu cihazda. Üyelik açıldığında seni takip eden yönetmenler ve izleyiciler burada görünecek.</p></section>')
   if(b.hasAttribute('data-edit'))edit()
   if(b.hasAttribute('data-person')){returnTab=page===4&&tab==='takip'?'takip':'kesfet';shelf='series';if(modal.open)modal.close();openTab('yonetmen')}
   if(b.hasAttribute('data-follow')&&saveState({...state,follow:!state.follow})){
@@ -184,5 +187,5 @@ const sosyal=(()=>{
   if(page===4&&tab==='yonetmen')render()
  })
  if(location.hash==='#creators')openTab()
- return {openTab}
+ return {openTab,refresh:render}
 })()
