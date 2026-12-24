@@ -66,18 +66,47 @@ function festivalInvite(){
 }
 function festival(){
  window.tvTools?.visit(page,'festival')
- const ballot=read('festival-originals-v1',null)
+
  show(`<section class="sc-sheet sc-fest" style="--ink:#ff987c"><div class="sc-banner"><img src="${poster(byId(lineup[2]))}" alt="">${upLabel('Festival','#ff987c')}<h2>İlk gösterim</h2></div>
- <p>Üç UP-Originals filmi arasından favorini seç. Deneme oyun yalnız bu cihazda kalır. İstediğin zaman değiştirebilir veya geri alabilirsin.</p>
- <p role="status" class="sc-result">${lineup.includes(ballot)?'Seçimin · '+esc(byId(ballot).title):'Henüz oy vermedin.'}</p>
- ${lineup.map(id=>{const x=byId(id);return `<section class="sc-entry"><button class="sc-watch" onclick="film('${x.id}',true)" aria-label="${esc(x.title)} izle"><img src="${img(x)}" alt=""><span>▶</span></button><div><small>${esc(names[x.n])}</small><button class="sc-title" onclick="film('${x.id}')">${esc(x.title)}</button><button class="sc-action" aria-pressed="${ballot===id}" onclick="voteFor('${id}')">${ballot===id?'✓ Oyumu geri al':ballot?'Oyumu değiştir':'Oy ver'}</button></div></section>`}).join('')}
+ <p>Üç filmden birini seç. Bu deneme oyu yalnızca bu cihazda saklanır. Seçimini değiştirmek için önce oyunu geri al.</p>
+ <div class="sc-result"><span role="status" tabindex="-1"></span><button class="sc-undo" hidden>Oyumu geri al</button></div>
+ ${lineup.map(id=>{const x=byId(id);return `<section class="sc-entry"><button class="sc-watch" onclick="film('${x.id}',true)" aria-label="${esc(x.title)} izle"><img src="${img(x)}" alt=""><span>▶</span></button><div><small>${esc(names[x.n])}</small><button class="sc-title" onclick="film('${x.id}')">${esc(x.title)}</button><button class="sc-action" onclick="voteFor('${id}')">Oy ver</button></div></section>`}).join('')}
  <h3>Öğrenci seçkisi</h3><p>Henüz onaylanmış öğrenci filmi yok. Seçkiyi yönetici onayından geçen filmlerle açacağız.</p></section>`)
+ renderBallot()
 }
-function voteFor(id){
- if(!lineup.includes(id))return
- const next=read('festival-originals-v1',null)===id?null:id
- if(!save('festival-originals-v1',next)){$('.sc-result').textContent='Oy bu cihaza kaydedilemedi.';return}
- const top=modal.scrollTop
- festival();modal.scrollTop=top
- document.querySelectorAll('.sc-fest .sc-action')[lineup.indexOf(id)].focus({preventScroll:true})
+function currentBallot(){
+ const id=read('festival-originals-v1',null)
+ return lineup.includes(id)?id:null
 }
+function renderBallot(){
+ const sheet=document.querySelector('.sc-fest')
+ if(!sheet)return
+ const ballot=currentBallot()
+ const status=sheet.querySelector('[role=status]')
+ status.textContent=ballot?'Seçimin · '+byId(ballot).title:'Henüz oy vermedin.'
+ const undo=sheet.querySelector('.sc-undo')
+ undo.hidden=!ballot
+ undo.onclick=()=>voteFor(null,ballot)
+ sheet.querySelectorAll('.sc-action').forEach((btn,i)=>{
+  const selected=ballot===lineup[i]
+  btn.disabled=!!ballot
+  btn.setAttribute('aria-pressed',String(selected))
+  btn.textContent=selected?'✓ Oy verdin':ballot?'Seçilmedi':'Oy ver'
+  btn.closest('.sc-entry').classList.toggle('sc-chosen',selected)
+ })
+}
+function voteFor(id,previous){
+ const sheet=document.querySelector('.sc-fest')
+ if(!sheet)return
+ const ballot=currentBallot()
+ if(id===null ? !ballot||previous!==ballot : ballot||!lineup.includes(id))return renderBallot()
+ if(!save('festival-originals-v1',id)){
+  sheet.querySelector('[role=status]').textContent='Değişiklik kaydedilemedi. Tekrar dene.'
+  return
+ }
+ renderBallot()
+ sheet.querySelector('[role=status]').focus({preventScroll:true})
+}
+window.addEventListener('storage',e=>{
+ if(e.key==='uphb-festival-originals-v1'||e.key===null)renderBallot()
+})
