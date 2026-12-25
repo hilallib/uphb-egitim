@@ -1,5 +1,5 @@
 const prefix='uphbtv-'+self.registration.scope+'-'
-const version=prefix+'e8fac30b8544'
+const version=prefix+'4f5c37d75a91'
 const core=['./','index.html','stil.css','sinema.js','uygulama.js','mobil.js','sosyal.js','deneyim.js','simgeler/acilis.svg','font/Orbitron.ttf','studio.js','uzay.js','katalog.js','baslangic.js','yeniler.js','manifest.webmanifest','simgeler/marka.svg','simgeler/kalp.svg','simgeler/180.png','simgeler/192.png','simgeler/512.png','simgeler/mask.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(core.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

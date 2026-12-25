@@ -24,8 +24,125 @@ const sosyal=(()=>{
  const hat='<img class="c-avatar c-hat" src="simgeler/kalp.svg" alt="UP-HB TV">'
  const badges=list=>'<div class="c-badges">'+list.map(t=>t==='UP-Originals'?'<span><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></span>':'<span>'+esc(t)+'</span>').join('')+'</div>'
  let shelf='series',returnTab='kesfet'
+ const directorBio='Yazdığım karakterler bazen ekranı aşıp evime geliyor. Hilde eski bir dosyayı arıyor, Sofi sorularıyla peşimi bırakmıyor. Yazarın Masası’nda onlarla aynı hikâyenin içindeyim.'
+ const cardButton=owner=>`<button class="c-card-link" data-creator-card="${owner}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10v10h14V10M12 15V3M7 8l5-5 5 5"/></svg>Profil kartı</button>`
+ const align=p=>Math.min(100,Math.max(0,Number(p?.alignment??32)||0))
+ function filmList(){
+  const movies=films.filter(x=>!x.extra)
+  return '<label class="c-filter">Filmografi<select aria-label="Diziye göre filtrele"><option value="">Tüm diziler · '+movies.length+'</option>'+names.map((name,n)=>'<option value="'+n+'">'+esc(name)+'</option>').join('')+'</select></label><div class="c-filtered">'+works(movies)+'</div>'
+ }
+ async function creatorCard(official){
+  const p=official?{name:'Hilal Baktaş',roles:['Yönetmen','Senarist'],bio:directorBio}:state.profile
+  if(!p)return
+  show(`<section class="cc-sheet"><h2>Profil kartı</h2>
+   <canvas width="1080" height="1920" aria-label="Profil kartı önizlemesi"></canvas>
+   <div role="status">Kart hazırlanıyor…</div>
+   <div class="actions"><button class="pill primary" disabled data-cc-save>Kartı indir</button><button class="pill" hidden data-cc-send>Paylaş ↗</button></div>
+   <p>${official?'1080 × 1920 · Instagram hikâyesi için hazır.':'Kartta yalnızca burada gördüğün profil bilgileri yer alır. Taslaklar ve başvuru notları eklenmez.'}</p></section>`)
+  const box=$('.cc-sheet'),canvas=box.querySelector('canvas'),g=canvas.getContext('2d')
+  const saveButton=box.querySelector('[data-cc-save]'),send=box.querySelector('[data-cc-send]'),msg=box.querySelector('[role=status]')
+  const blue='#1698fa',pink='#ff94d1'
+  const load=async src=>{
+   if(!src)return null
+   const im=new Image();im.src=src
+   try{await im.decode();return im}catch{return null}
+  }
+  const fit=(im,x,y,w,h,focus=50)=>{
+   if(!im)return
+   const scale=Math.max(w/im.naturalWidth,h/im.naturalHeight)
+   const sw=w/scale,sh=h/scale
+   g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)*focus/100,sw,sh,x,y,w,h)
+  }
+  const label=(str,x,y,font,color='#fff')=>{g.fillStyle=color;g.font=font;g.fillText(str,x,y)}
+  function block(str,y,max,min,count,family,color,bottom=Infinity){
+   let lines=[]
+   for(let size=max;size>=min;size-=2){
+    g.font=size+'px '+family;lines=['']
+    for(const word of str.trim().split(/\s+/)){
+     if(lines.at(-1)&&g.measureText(lines.at(-1)+' '+word).width>918)lines.push('')
+     if(lines.at(-1))lines[lines.length-1]+=' '
+     for(const c of word){
+      if(g.measureText(lines.at(-1)+c).width>918)lines.push('')
+      lines[lines.length-1]+=c
+     }
+    }
+    if(size>min&&(lines.length>count||y+(lines.length-1)*size*1.23>bottom))continue
+    count=Math.max(1,Math.min(count,1+Math.floor((bottom-y)/(size*1.23))))
+    if(lines.length>count)lines[count-1]=lines[count-1].slice(0,-2)+'…'
+    g.fillStyle=color
+    for(const line of lines.slice(0,count)){g.fillText(line,80,y,920);y+=size*1.23}
+    return y
+   }
+  }
+  try{
+   const picks=official?[10,0,1]:[]
+   const [cover,face,logo,...art]=await Promise.all([
+    load(official?poster(groups[6][0]):validImage(p.cover)?p.cover:null),
+    load(validImage(p.photo)?p.photo:'simgeler/kalp.svg'),load('simgeler/marka.svg'),
+    ...picks.map(n=>load(poster(groups[n][0]))),document.fonts.load('750 54px Orbitron')
+   ])
+   if(!box.isConnected)return
+   if(!face||!logo||((official||validImage(p.cover))&&!cover)||picks.some((_,i)=>!art[i]))throw Error()
+   const bg=g.createLinearGradient(0,0,860,1920)
+   bg.addColorStop(0,'#14477c');bg.addColorStop(.34,'#58234e');bg.addColorStop(.59,'#110f21');bg.addColorStop(1,'#070912')
+   g.fillStyle=bg;g.fillRect(0,0,1080,1920)
+   for(let i=0;i<175;i++){g.fillStyle='#fff7';g.fillRect(i*307%1080,i*i*103%1920,3,3)}
+   for(let i=0;i<12;i++){
+    g.strokeStyle='#88bdff35';g.lineWidth=2;g.beginPath()
+    g.ellipse(545,cover?1540:520,810,190+24*i,-.45,0,Math.PI*2);g.stroke()
+   }
+   const shift=official?0:(p.name.length<21&&(p.roles||[]).length<4&&(p.bio||'').length<100?260:56)
+   fit(cover,0,0,1080,940+shift,official?27:align(p))
+   g.save();g.translate(0,shift)
+   const shade=g.createLinearGradient(0,-shift,0,940)
+   shade.addColorStop(0,'#040514df');shade.addColorStop(.41,'#06061400');shade.addColorStop(.79,'#110f21ce');shade.addColorStop(1,'#110f21')
+   g.fillStyle=shade;g.fillRect(0,-shift,1080,941+shift)
+   const fade=g.createLinearGradient(0,940,0,1260)
+   fade.addColorStop(0,'#110f21');fade.addColorStop(1,'#110f2100')
+   g.fillStyle=fade;g.fillRect(0,940,1080,320)
+   g.restore()
+   label('UP-',80,166,'750 54px Orbitron',blue)
+   label('Creators',80+g.measureText('UP-').width,166,'750 54px Orbitron',pink)
+   g.drawImage(logo,852,79,148,143)
+   g.save();g.translate(0,shift)
+   g.save();g.beginPath();g.arc(204,744,124,0,Math.PI*2);g.fillStyle='#090b18';g.fill();g.clip()
+   if(validImage(p.photo))fit(face,80,620,248,248)
+   else g.drawImage(face,130,647,150,189)
+   g.restore();g.strokeStyle=pink;g.lineWidth=3;g.stroke()
+   const y=block(p.name,994,108,50,2,'Georgia','#fff9f3')
+   const rolesEnd=block((p.roles?.length?p.roles:['İzleyici']).join('   ·   '),Math.max(1060,y-32),42,26,2,'system-ui',pink)
+   if(p.bio)block(p.bio,rolesEnd+36,official?40:48,28,shift>100?5:6,'system-ui','#f2edf7',official?1370:1710-shift)
+   g.restore()
+   if(official){
+    picks.forEach((n,i)=>{
+     const x=80+316*i
+     g.save();g.beginPath();g.roundRect(x,1420,288,264,20);g.clip()
+     fit(art[i],x,1420,288,264,28);g.restore()
+     g.fillStyle='#fff';g.font='600 25px system-ui';g.fillText(names[n],x,1728,288)
+    })
+   }
+   g.fillStyle='#ffbde56b'
+   for(let i=0;i<31;i++)g.fillRect(80+i*30,1782,16,10)
+   label('UP-HB TV',80,1852,'700 28px Orbitron','#b2d9ff')
+   if(official)label('@uphb.tv',861,1852,'500 32px system-ui','#f2ebff')
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94))
+   if(!blob||!box.isConnected)throw Error()
+   const file=new File([blob],'UP-Creators.jpg',{type:'image/jpeg'})
+   msg.textContent='';saveButton.disabled=false
+   saveButton.onclick=()=>{
+    const a=document.createElement('a')
+    a.download=file.name;a.href=URL.createObjectURL(file);a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+   }
+   const data={files:[file]}
+   if(navigator.share&&navigator.canShare?.(data)){
+    send.hidden=false
+    send.onclick=async()=>{try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')msg.textContent='Kartı indirip paylaşabilirsin.'}}
+   }
+  }catch{msg.textContent='Kart hazırlanamadı. Bağlantını kontrol edip tekrar dene.'}
+ }
  function shelfHTML(){
-  if(shelf==='films')return works(films.filter(x=>!x.extra))
+  if(shelf==='films')return filmList()
   if(shelf==='backstage')return backstageShelf()
   if(shelf==='people')return castRail(cast,'Karakterler')
   if(shelf==='picks')return works([groups[6][0],groups[0][0],groups[1][0],groups[5][0],groups[9][2],groups[8][0]])
@@ -42,8 +159,8 @@ const sosyal=(()=>{
     <div class="c-identity">${hat}${localFollow()}</div>
     <div class="c-details"><h2>Hilal Baktaş <span class="sc-seal" aria-label="UP-HB TV resmî yönetmen profili">✓ UP-HB TV</span></h2>
     ${badges(['Yönetmen','Senarist','UP-Originals'])}
-    <p>Yazdığım karakterler bazen ekranı aşıp evime geliyor. Hilde eski bir dosyayı arıyor, Sofi sorularıyla peşimi bırakmıyor. Yazarın Masası’nda onlarla aynı hikâyenin içindeyim.</p>
-    <div class="c-numbers"><span><b>${groups.length}</b> dizi</span><span><b>${films.length}</b> video</span><span><b>${cast.length}</b> karakter profili</span></div></div></div>
+    <p>${directorBio}</p>
+    ${cardButton("official")}<div class="c-numbers"><span><b>${groups.length}</b> dizi</span><span><b>${films.length}</b> video</span><span><b>${cast.length}</b> karakter profili</span></div></div></div>
     <div class="c-tabs c-shelf">${sections.map(([k,t])=>'<button data-shelf="'+k+'" aria-pressed="'+(shelf===k)+'">'+t+'</button>').join('')}</div><div id="c-shelf">${shelfHTML()}</div>`
  }
  function personal(preview=false){
@@ -53,25 +170,27 @@ const sosyal=(()=>{
   const photo=validImage(p?.cover)?'<img src="'+p.cover+'" alt="">':''
   return `${preview?'<button class="c-back" data-tab="ben">‹ Profilime dön</button>':''}
    <section class="c-profile c-me">
-    <div class="c-banner">${photo}<span>${preview?'Portfolyo önizlemesi':'Yalnızca bu cihazda'}</span></div>
+    <div class="c-banner" style="--align:${align(p)}%">${photo}<span>${preview?'Portfolyo önizlemesi':'Yalnızca bu cihazda'}</span></div>
     <div class="c-identity">${portrait()}${preview?'':'<button class="pill" data-edit>'+(p?'Profili düzenle':'Profil oluştur')+'</button>'}</div>
     <div class="c-details"><h2>${esc(p?.name||'Profilini oluştur')}</h2>
     ${badges(p?.roles?.length?p.roles:p?['İzleyici']:[])}
     <p>${esc(p?.bio||(p?'':'Adını ya da rumuzunu seç. Hikâyeni anlat ve filmlerini bir araya getir.'))}</p>
-    ${preview?'':'<div class=c-stats><button data-tab="takip">'+Number(state.follow)+' takip edilen</button><button data-followers>Takipçilerim ↗</button><span>'+state.likes.length+' beğeni</span></div>'}</div>
+    ${p?cardButton("mine"):''}
+    ${preview?'':'<div class=c-stats><button data-tab="takip">'+Number(state.follow)+' takip edilen</button><button data-followers>Takipçilerim ↗</button><button data-liked>'+state.likes.length+' beğeni ↓</button></div>'}</div>
    </section>
+   ${!preview&&window.tvTools?window.tvTools.accountBar():''}
    <div class="c-portfolio-title"><h2>Portfolyo</h2>${p&&!preview?'<button data-tab="preview">Önizle ↗</button>':''}</div>
-   ${chosen.length?chosen.map((d,i)=>`<button class="row c-draft" data-project="${i}">${studio.art(d)}<span><small>${esc(d.genre||'Film')} · ${studio.reviewLabel(d)}</small><b>${esc(d.title||'İsimsiz film')}</b></span><em>↗</em></button>`).join(''):'<p>'+(preview?'Henüz bir film seçilmedi.':drafts.length?'Profili düzenlerken göstermek istediğin film taslaklarını seçebilirsin.':'İlk film kartını UP-Studios’ta hazırla.')+'</p>'}
+   ${chosen.length?chosen.map((d,i)=>`<button class="row c-draft" data-project="${i}">${studio.art(d)}<span><small>${esc(d.genre||'Film')}${d.duration?' · '+esc(d.duration):''}${preview?'':' · '+studio.reviewLabel(d)}</small><b>${esc(d.title||'İsimsiz film')}</b></span><em>↗</em></button>`).join(''):'<p>'+(preview?'Henüz bir film seçilmedi.':drafts.length?'Profili düzenlerken göstermek istediğin film taslaklarını seçebilirsin.':'İlk film kartını UP-Studios’ta hazırla.')+'</p>'}
    ${preview?'':'<button class="c-studio-go" onclick="go(3)">UP-Studios · Film atölyesine git ↗</button>'}
    <p class="c-note">Bu seçki yalnızca senin ekranında görünür. Taslaklar yönetime gönderilmez. Katalogda yayın için yönetici onayı gerekir.</p>
    ${preview?'':submissionList(drafts)+awardShelf(drafts)}
-   ${preview?'':'<h2>Beğendiklerim</h2>'+(state.likes.length?works(state.likes.map(byId).filter(Boolean)):'<p>Filmlerde kalbe dokunduğunda burada görünecekler.</p>')}`
+   ${preview?'':'<h2 id=c-liked tabindex="-1">Beğendiklerim</h2>'+(state.likes.length?works(state.likes.map(byId).filter(Boolean)):'<p>Filmlerde kalbe dokunduğunda burada görünecekler.</p>')}`
  }
  function project(i){
   const drafts=studio.drafts()
   const d=state.profile.films.map(id=>drafts.find(v=>v.id===id)).filter(Boolean)[i]
   if(!d)return
-  show(`<div class="c-draft-detail">${studio.art(d)}<small>${esc(d.genre||'Film')} · ${studio.reviewLabel(d)}</small><h2>${esc(d.title||'İsimsiz film')}</h2><b>${esc(d.author||state.profile.name)}</b>${studio.info(d)}</div>`)
+  show(`<div class="c-draft-detail">${studio.art(d)}<small>${esc(d.genre||'Film')}${tab==='preview'?'':' · '+studio.reviewLabel(d)}${d.duration?' · '+esc(d.duration):''}</small><h2>${esc(d.title||'İsimsiz film')}</h2><b>${esc(d.author||state.profile.name)}</b>${studio.info(d)}</div>`)
  }
  function render(){
   const tabs=[['kesfet','Keşfet'],['takip','Takip ettiklerim'],['ben','Profilim']]
@@ -80,7 +199,7 @@ const sosyal=(()=>{
   if(tab==='takip')content=state.follow?spotlight()+'<h2>Takip ettiğin yönetmenden</h2>'+works(covers):'<div class=c-empty><h2>Kimleri takip ediyorsun?</h2><p>Takip ettiğin yönetmenlerin filmlerini burada bulabilirsin.</p><button class=pill data-tab="kesfet">Yönetmenleri keşfet →</button></div>'
   if(tab==='yonetmen')content=director()
   if(tab==='ben'||tab==='preview')content=personal(tab==='preview')
-  if(tab==='ben'&&window.tvTools)content=window.tvTools.accountBar()+content
+  
   main.innerHTML='<section class=creators><div class="c-top"><h1><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span></h1><small>Pilot</small></div><p>Yönetmenleri takip et, filmleri beğen.</p><div class="c-tabs">'+tabs.map(([id,t])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+t+'</button>').join('')+'</div>'+content+'<p class=c-note>Profil ve beğeniler bu tarayıcıda saklanır. YouTube hesabını etkilemez.</p></section>'
  }
  function openTab(t='kesfet'){
@@ -104,15 +223,18 @@ const sosyal=(()=>{
   const p=state.profile,drafts=studio.drafts()
   const input=(id,title)=>`<label class="c-file">${title}<input name="${id}" type=file accept="image/png,image/jpeg,image/webp"></label>`
   show(`<form class="c-editor"><h2>Profilim</h2><p>Profilin yalnızca bu tarayıcıda görünür. Tarayıcı verilerini silersen profilin de silinir.</p>
-   <div class="c-editor-preview"><div class="c-banner">${validImage(p?.cover)?'<img src="'+p.cover+'" alt="">':''}</div>${portrait()}</div>
+   <div class="c-editor-preview"><div class="c-banner" style="--align:${align(p)}%">${validImage(p?.cover)?'<img src="'+p.cover+'" alt="">':''}</div>${portrait()}</div>
    <div class="c-files">${input('photo','Fotoğraf seç')}${input('cover','Kapak seç')}</div>
    <div class="c-remove"><button type="button" data-remove="photo" ${p?.photo?'':'hidden'}>Fotoğrafı kaldır</button><button type="button" data-remove="cover" ${p?.cover?'':'hidden'}>Kapağı kaldır</button></div>
+   <label class="c-align" ${validImage(p?.cover)?'':'hidden'}>Kapağı hizala<input name="alignment" type="range" min="0" max="100" value="${align(p)}"></label>
    <label>Adın veya rumuzun<input name=signature required maxlength=50 value="${esc(p?.name||'')}"></label>
    <fieldset><legend>Uzmanlık alanların</legend>${roles.map(t=>`<label><input type=checkbox name=role value="${t}" ${p?.roles?.includes(t)?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>
    <label>Kendinden bahset<textarea name=bio rows=3 maxlength=200>${esc(p?.bio||'')}</textarea></label>
    <fieldset><legend>Portfolyomdaki taslaklar</legend>${drafts.length?drafts.map((d,i)=>`<label><input type=checkbox name=project value="${i}" ${p?.films?.includes(d.id)?'checked':''}><span>${esc(d.title||'İsimsiz film')}</span></label>`).join(''):'<p>UP-Studios’ta hazırladığın filmleri buradan seçebilirsin.</p>'}</fieldset>
    <p role=status></p><button class="pill primary">Kaydet</button></form>`)
   const form=$('.c-editor'),status=form.querySelector('[role=status]')
+  const position=form.elements.alignment
+  position.oninput=()=>form.querySelector('.c-banner').style.setProperty('--align',position.value+'%')
   const images={photo:p?.photo||'',cover:p?.cover||''}
   const jobs={}
   for(const field of ['photo','cover']){
@@ -121,19 +243,19 @@ const sosyal=(()=>{
    remove.onclick=()=>{
     delete jobs[field];input.value='';images[field]='';remove.hidden=true
     if(field==='photo')form.querySelector('.c-avatar').outerHTML=hat
-    else form.querySelector('.c-banner').replaceChildren()
+    else {form.querySelector('.c-banner').replaceChildren();position.parentElement.hidden=true}
    }
    input.onchange=()=>{
     const file=input.files[0]
     if(!file)return
-    const job=field==='photo'?readImage(file,256,256):readImage(file,960,480)
+    const job=field==='photo'?readImage(file,320,320):readImage(file,1080,810)
     jobs[field]=job
     status.textContent=''
     job.then(src=>{
      if(jobs[field]!==job)return
      images[field]=src;remove.hidden=false
      if(field==='photo')form.querySelector('.c-avatar').outerHTML='<img class="c-avatar" src="'+src+'" alt="">'
-     else form.querySelector('.c-banner').innerHTML='<img src="'+src+'" alt="">'
+     else {position.parentElement.hidden=false;position.value='50';position.oninput();form.querySelector('.c-banner').innerHTML='<img src="'+src+'" alt="">'}
     }).catch(()=>{
      if(jobs[field]!==job)return
      input.value='';delete jobs[field];status.textContent='En fazla 10 MB boyutunda JPG, PNG veya WebP seç.'
@@ -145,7 +267,7 @@ const sosyal=(()=>{
    const fields=new FormData(form),name=fields.get('signature').trim(),bio=fields.get('bio').trim()
    if(!name){status.textContent='Adını veya rumuzunu yaz.';return}
    try{await Promise.all(Object.values(jobs))}catch{return}
-   const profile={name,bio,...images,roles:fields.getAll('role'),films:fields.getAll('project').map(i=>drafts[i].id)}
+   const profile={name,bio,alignment:Number(position.value),...images,roles:fields.getAll('role'),films:fields.getAll('project').map(i=>drafts[i].id)}
    if(modal.open&&form.isConnected&&saveState({...state,profile})){modal.close();render();scrollTo(0,0)}
   }
  }
@@ -163,10 +285,20 @@ const sosyal=(()=>{
  document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
+  if(b.dataset.creatorCard)creatorCard(b.dataset.creatorCard==='official')
+  if(b.hasAttribute('data-liked')){
+   const target=$('#c-liked')
+   target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
+  }
   if(b.dataset.shelf){
    stopCard();shelf=b.dataset.shelf
    document.querySelectorAll('[data-shelf]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)))
    $('#c-shelf').innerHTML=shelfHTML()
+   const filter=$('.c-filter select')
+   if(filter)filter.onchange=()=>{
+    const list=filter.value===''?films:groups[Number(filter.value)]
+    $('.c-filtered').innerHTML=works(list.filter(x=>!x.extra))
+   }
   }
   if(b.hasAttribute('data-project'))project(Number(b.dataset.project))
   if(b.dataset.tab)openTab(b.dataset.tab)
@@ -180,7 +312,7 @@ const sosyal=(()=>{
   const id=b.dataset.heart
   if(id&&saveState({...state,likes:state.likes.includes(id)?state.likes.filter(v=>v!==id):[id,...state.likes]})){
    document.querySelectorAll('[data-heart="'+id+'"]').forEach(el=>{el.setAttribute('aria-pressed',state.likes.includes(id));el.setAttribute('aria-label',state.likes.includes(id)?'Beğeniyi kaldır':'Beğen')})
-   if(page===4&&tab==='ben')render()
+   if(page===4&&tab==='ben'){const y=scrollY;render();scrollTo(0,y)}
   }
  })
  document.addEventListener('sinema-hareket',()=>{

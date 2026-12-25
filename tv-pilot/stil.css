@@ -600,6 +600,36 @@ body:has(.hero) .poster .seal{width:26%}
 .c-local{display:grid;justify-items:center;gap:4px}
 .c-local small{font:500 11px/1.3 system-ui;color:#eef3ff;text-shadow:0 1px 3px #000}
 .c-feature .actions:has(.c-local){align-items:flex-start}
+.c-card-link{min-height:44px;display:inline-flex;gap:9px;align-items:center;color:#ffaddb;border:1px solid #ff91ca55;background:#fd71c40b;border-radius:24px;margin:4px 0 16px;padding:8px 16px;font-size:14px;font-weight:650}
+.c-card-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.c-profile .c-stats,.c-profile .c-numbers{flex-wrap:wrap;display:flex;gap:4px 14px}
+.c-profile .c-stats button{min-height:44px}
+.c-me .c-banner img,.c-editor-preview .c-banner img{object-position:50% var(--align,32%)}
+.c-editor-preview .c-banner{height:auto;aspect-ratio:2.45}
+.c-editor .c-align:not([hidden]){display:block;margin:12px 0;color:#ffaddb}
+.c-editor input[type=range]{width:100%;display:block;margin:0;accent-color:#ff94d1;padding:0;min-height:40px}
+.c-filter{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font:26px Georgia;gap:10px;margin:14px 0 20px}
+.c-filter select{border:1px solid #ff94d156;border-radius:14px;background:#181426;color:#ffceec;padding:10px;font:16px system-ui;min-height:44px;max-width:100%}
+.c-draft img{width:78px;aspect-ratio:3/4;flex:none}
+.c-draft span{min-width:0}
+.c-draft-detail p{white-space:pre-line}
+.cc-sheet{text-align:center}
+.cc-sheet h2{font-size:26px;margin:0 0 12px}
+.cc-sheet canvas{width:min(100%,32svh,344px);border-radius:15px;border:1px solid #ffffff2b;background:#141425}
+.cc-sheet .actions{justify-content:center;margin:12px auto;flex-wrap:wrap}
+.cc-sheet .primary{color:#231021;background:#ff94d1}
+.cc-sheet button[hidden],.c-editor .c-align[hidden]{display:none}
+.cc-sheet .pill{font-size:14px;min-height:44px;padding:10px 16px}
+.cc-sheet p,.cc-sheet [role=status]{max-width:42ch;margin:6px auto;color:#ded4e8;font-size:14px}
+.c-profile .c-banner{overflow:hidden}
+.c-profile .c-details h2{overflow-wrap:anywhere}
+.c-me+.fx-account{margin-top:10px}
+@media(max-width:420px){.c-identity{padding-inline:12px}.c-identity .pill{padding:8px 12px}.c-profile .c-details{padding-inline:14px}.c-profile .c-stats{justify-content:flex-start;gap:0 12px;padding-top:5px}}
+.c-director .c-banner button{top:10px;bottom:auto;min-height:40px}
+.c-director .c-banner{height:clamp(176px,43vw,330px)}
+.c-director .c-identity .c-local{margin-top:14px}
+.c-director .c-identity{align-items:end}
+@media(max-width:350px){.c-director .c-banner button{top:auto;bottom:28px;font-size:11px;min-height:36px}}
 
 @font-face{font-family:Orbitron;src:url('font/Orbitron.ttf') format('truetype');font-weight:400 900;font-display:swap}
 :root{--up-blue:#1698fa;--originals:#ffde40;--verse:#00fff4;--studios:#67bcff;--creators:#ff89ce;--display:Orbitron,system-ui,sans-serif}
