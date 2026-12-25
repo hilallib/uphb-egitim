@@ -184,7 +184,7 @@ function heroMedia(h,x){
  cover.onload=cover.onerror=reveal
  cover.src=poster(x)
  layer.append(cover)
- if(x.clip&&navigator.onLine&&!paused&&!modal.open){
+ if(x.clip&&navigator.onLine&&!paused&&!modal.open&&!navigator.connection?.saveData){
   const video=document.createElement('video')
   video.muted=video.autoplay=video.loop=video.playsInline=true
   video.onplaying=()=>{
@@ -208,7 +208,7 @@ function hero(i){
  h.insertAdjacentHTML('beforeend',`
  ${!paused&&navigator.onLine?'<button class="sound" onclick="toggleSound()"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path/></svg></button>':''}
  <div class=copy><div class=eyebrow><span class="originalsLogo" aria-hidden="true"></span><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></div><div class="originalNote">Hilal Baktaş imzalı özgün film ve diziler</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
- <div class=dots data-count="${String(index+1).padStart(2,'0')} / ${featured.length}">${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`)
+ <div class=dots data-count="${String(index+1).padStart(2,'0')} / ${featured.length}">${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" aria-current="${index===j}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`)
  audioLabel();syncHero(true)
  h.onclick=e=>{
   if(e.defaultPrevented||!h.contains(e.target)||e.target.closest('button,a,.dots'))return
@@ -255,11 +255,11 @@ function go(n){
  main.innerHTML=`<section class=hero></section>${recent.length?'<h2>İzlemeye devam et</h2>'+grid(recent,false,'rail'):''}<div class=bar><h2><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h2><button onclick="go(1)">Tümü &nbsp;↗</button></div><p class="definition">Her dizinin dünyasını keşfet, bölümleri sırayla izle.</p>${grid(covers,true,'rail')}${collectionShelf()}${weeklyShelf()}${latest.length?'<h2>Yeni Eklenenler</h2>'+grid(latest,false,'rail'):''}${festivalInvite()}${castRail(cast)}${backstageShelf()}<button class="studioLink"  onclick="go(3)"><span><strong><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></strong>Öğrenci filmleri için afiş ve film kartı atölyesi</span><span aria-hidden="true">↗</span></button><h2>${upLabel('Keşfet','#a5efbb')}</h2><p>Bu akşam ne izlesem?</p><div class=rail>${moods.map((m,i)=>'<button class=chip onclick="suggest('+i+')">'+m+'</button>').join('')}</div>${[10,1,9,6,0].map(n=>'<h2>'+esc(names[n])+'</h2>'+grid([...groups[n].filter(x=>!x.extra),...groups[n].filter(x=>x.extra)],false,'rail')).join('')}`
  hero(index)
  }else if(n===1){
- main.innerHTML='<div class=eyebrow>' + groups.length + ' seri · ' + films.length + ' video</div><h1><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h1><p class="definition">Bir karakter seç, yer aldığı dizileri ve bölümleri keşfet.</p><input type=search placeholder="Film, karakter veya seri ara" aria-label="Katalogda ara"><section id="verse-results"></section>'
+ main.innerHTML='<div class=eyebrow>' + groups.length + ' seri · ' + films.length + ' video</div><h1><span class="up-word up-verse"><span class="up-prefix">UP-</span>Verse</span></h1><p class="definition">Karakterlerin yer aldığı dizileri keşfet.</p><input type=search enterkeyhint="search" placeholder="Dizi, karakter veya bölüm ara" aria-label="Katalogda ara"><section id="verse-results"></section>'
  $('input').oninput=e=>searchVerse(e.target.value)
  searchVerse('')
  }else if(n===2){
- main.innerHTML='<h1>Listem</h1>'+(saved.length?grid(saved.map(byId).filter(Boolean)):'<p>Bir film seçip “Listeme ekle”ye dokun.</p>'+btn('<span><span class="up-prefix">UP-</span>Verse’ü keşfet</span>','go(1)',true))
+ main.innerHTML='<h1>Listem</h1>'+(saved.length?grid(saved.map(byId).filter(Boolean)):'<p>Film kartında “Listeme ekle”ye dokun.</p>'+btn('Dizileri keşfet','go(1)'))
  main.insertAdjacentHTML('beforeend',castRail(stars.map(k=>cast.find(c=>c.key===k)).filter(Boolean),'Favori karakterler'))
  const shelf=historyShelf()
  if(shelf){
@@ -344,9 +344,27 @@ function character(i){
 function searchVerse(value){
  stopCard()
  const fold=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i')
- const q=fold(value.trim()),people=cast.filter(c=>fold(c.name).includes(q))
- const results=q?films.filter(x=>fold([names[x.n],x.title,x.desc,x.tag].join(' ')).includes(q)||people.some(c=>inCast(c,x))):covers
- $('#verse-results').innerHTML=castRail(people)+(q?'':collectionShelf()+festivalInvite())+(results.length?'<h2>'+(q?'Yapımlar':'Diziler')+'</h2>'+grid(results,!q):'<p>Sonuç bulunamadı.</p>')
+ const q=fold(value.trim())
+ const words=q.split(/\s+/)
+ const matches=text=>{const key=fold(text);return words.every(word=>key.includes(word))}
+ const people=cast.filter(c=>matches(c.name))
+ const seriesHits=q?covers.filter(x=>matches(names[x.n])):[]
+ const results=q?films.filter(x=>matches([names[x.n],x.title,x.desc,x.tag].join(' '))||people.some(c=>inCast(c,x))):covers
+ const root=$('#verse-results')
+ if(q&&!people.length&&!results.length&&!seriesHits.length){
+  root.innerHTML='<div class="verse-empty"><p role="status">Eşleşme yok. Daha kısa bir ad dene.</p><button class="pill">Aramayı temizle</button></div>'
+  root.querySelector('button').onclick=()=>{
+   const field=$('main input[type=search]')
+   field.value=''
+   searchVerse('')
+   field.focus()
+  }
+  return
+ }
+ root.innerHTML=castRail(people)+(q?'':collectionShelf()+festivalInvite())+
+  (seriesHits.length?'<h2>Diziler</h2>'+grid(seriesHits,true,'rail'):'')+
+  (results.length?'<h2>'+(q?'Yapımlar':'Diziler')+'</h2>'+grid(results,!q):'')
+
 }
 // Production excerpts linked by permanent episode ID.
 const backstage=[
@@ -494,7 +512,7 @@ function series(n,tab=0){
  const src=sampleFor(first,true)
  show(`<div class="world" style="--gold:${color}" data-world="${n}">
  <div class="h-view"><img src="${poster(first)}" alt="">
- ${src&&!paused&&navigator.onLine?'<video autoplay muted playsinline loop src="'+src+'"></video>':''}
+ ${src&&!paused&&navigator.onLine&&!navigator.connection?.saveData?'<video autoplay muted playsinline loop src="'+src+'"></video>':''}
  <img class="h-seal" src="simgeler/marka.svg" alt="UP-HB TV">
  <div class="h-caption"><div class="eyebrow"><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></div>
  <h2>${esc(names[n].replaceAll("'",'’'))}</h2>
@@ -506,6 +524,19 @@ function series(n,tab=0){
  ${backstageLink(backstage.find(b=>b.x?.n===n),'series')}
  <div class="h-tabs" role="group" aria-label="Dizi içeriği">${tabs.map(t=>'<button>'+t+'</button>').join('')}</div>
  <div class="h-panel"></div></div></div>`)
+ // A background sync can finish after the viewer has opened the series.
+ const world=article.querySelector('.world')
+ world.refreshEpisodes=()=>{
+  if(!world.isConnected||!modal.open)return
+  const current=g.filter(x=>!x.extra)
+  if(current.length===episodes.length)return
+  const added=current.slice(episodes.length)
+  episodes.push(...added)
+  const more=rows(added)
+  panels[0]+=more
+  if(selected===0)world.querySelector('.h-panel').insertAdjacentHTML('beforeend',more)
+  world.querySelector('.h-info').textContent=kind+'　·　'+episodes.length+' bölüm'
+ }
  const buttons=article.querySelectorAll('.h-tabs button')
  let selected=0
  buttons.forEach((button,i)=>button.onclick=()=>{
@@ -534,7 +565,7 @@ function film(id,play=false,guest=false,person=null,auto=play,queue=null){
  const parentSeries=guest!==false?guest:x.n,tab=guest!==false?-1:x.extra?1:0
  if(!navigator.onLine)play=false
  if(play&&location.protocol==='file:'){window.open(url,'_blank','noopener');play=false}
- show(`<div id=screen>${play?'<div id=yt>Oynatıcı yükleniyor…</div>':x.clip&&navigator.onLine?'<video class=cover controls muted playsinline '+(paused?'':'autoplay')+' src="'+clip(x)+'"></video><small>Önizleme</small>':'<img class=cover alt="" src="'+img(x)+'">'}</div><div id=alert role=status></div><p><button onclick="${queue!==null?'collection('+queue+')':person!==null?'character('+person+')':'series('+parentSeries+','+tab+')'}">‹ &nbsp; ${esc(queue!==null?collections[queue][0]:person!==null?cast[person].name:names[parentSeries])}</button></p><small>${esc(x.tag)}</small><h2>${esc(x.title)}</h2><div class=actions>${play?isFile?'':'<a target=_blank rel=noopener href="'+url+'">YouTube’da aç ↗</a>':btn(positions[id]?'▶ Devam et':'▶ Filmi izle',"film('"+id+"',true,"+guest+","+person+",true,"+queue+")",true)}<button class=pill id=fav onclick="toggle('${id}')">${saved.includes(id)?'✓ Listemde':'+ Listeme ekle'}</button></div>${isFile?'':'<p><a href="https://www.youtube.com/@hilal_baktas" target="_blank" rel="noopener">YouTube · @hilal_baktas ↗</a></p><small>Oynatıcı açılınca YouTube ve Google hizmetlerine bağlanırsın. <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">Gizlilik ↗</a></small>'}<p>${esc(x.desc)}</p>${next?btn('Sıradaki &nbsp; → &nbsp; '+esc(next.title),"film('"+next.id+"',true,"+guest+","+person+",true,"+queue+")") :''}`)
+ show(`<div id=screen>${play?'<div id=yt>Oynatıcı yükleniyor…</div>':x.clip&&navigator.onLine?'<video class=cover controls muted playsinline poster="'+img(x)+'" '+(paused||navigator.connection?.saveData?'preload="none"':'autoplay')+' src="'+clip(x)+'"></video><small>Önizleme</small>':'<img class=cover alt="" src="'+img(x)+'">'}</div><div id=alert role=status></div><p class="film-back"><button onclick="${queue!==null?'collection('+queue+')':person!==null?'character('+person+')':'series('+parentSeries+','+tab+')'}">‹ &nbsp; ${esc(queue!==null?collections[queue][0]:person!==null?cast[person].name:names[parentSeries])}</button></p><small>${esc(x.tag)}</small><h2>${esc(x.title)}</h2><div class=actions>${play?isFile?'':'<a target=_blank rel=noopener href="'+url+'">YouTube’da aç ↗</a>':btn(positions[id]?'▶ Devam et':'▶ Filmi izle',"film('"+id+"',true,"+guest+","+person+",true,"+queue+")",true)}<button class=pill id=fav onclick="toggle('${id}')">${saved.includes(id)?'✓ Listemde':'+ Listeme ekle'}</button></div>${isFile?'':'<p><a href="https://www.youtube.com/@hilal_baktas" target="_blank" rel="noopener">YouTube · @hilal_baktas ↗</a></p><small>Oynatıcı açılınca YouTube ve Google hizmetlerine bağlanırsın. <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">Gizlilik ↗</a></small>'}<p>${esc(x.desc)}</p>${next?btn('Sıradaki &nbsp; → &nbsp; '+esc(next.title),"film('"+next.id+"',true,"+guest+","+person+",true,"+queue+")") :''}`)
  window.tvTools?.filmActions(x,play)
  if(person===null)for(const c of cast.filter(c=>inCast(c,x)))article.insertAdjacentHTML('beforeend',`<button class="author-link cast-shortcut" onclick="character(${c.i})"><img src="${c.src}.jpg" alt="">${c.name} · Karakteri keşfet ↗</button>`)
  article.insertAdjacentHTML('beforeend',backstageLink(backstage.find(b=>b.x===x),'film'))

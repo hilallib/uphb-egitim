@@ -42,7 +42,7 @@ const studio=(()=>{
   const list=drafts()
   main.innerHTML=`<section class="studio"><div class=eyebrow>Öğrenci sineması</div>
   <h1><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></h1>
-  <p class=definition>Öğrencilerin kendi film kartlarını hazırladığı atölye. Seçkiye yalnızca yönetici onaylı filmler alınır.</p>
+  <p class=definition>Film kartını hazırla. Seçkide yalnızca onaylı filmler yer alır.</p>
   <div class="startfilm"><div><h2>${list.length?'Yeni bir hikâye':'İlk filmin'}</h2>
   <p>Afişini seç, yönetmen notunu yaz ve film kartını önizle.</p>
   <button class="pill primary" id=newFilm>＋ Taslak oluştur</button></div>

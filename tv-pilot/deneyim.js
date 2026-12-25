@@ -103,6 +103,7 @@ window.tvTools=(()=>{
  }
  intro.addEventListener('click',()=>{
   if(!intro.hidden&&prefs.sound&&!introSoundStarted&&window.AudioContext)replay()
+  else if(!intro.hidden)endIntro()
  })
  intro.addEventListener('animationend',e=>{if(e.target===intro)endIntro()})
  window.addEventListener('pagehide',endIntro)

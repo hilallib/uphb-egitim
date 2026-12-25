@@ -28,8 +28,10 @@ const updates=(()=>{
     !x.title.trim()||/another[\W_]*r{0,1}oom/i.test(x.title)||!Number.isFinite(Date.parse(x.added)))continue
    const n=Object.keys(catalog).indexOf(x.series)
    const published=Date.parse(x.published)
+   const episode=x.title.match(/\|\s*Bilimin O Anı\s*#?(\d{1,3})\s*$/i)
+   const label=x.series==='Bilimin O Anı'&&Number(episode?.[1])?Number(episode[1])+'. Bölüm':'YouTube'
    const item={n,id:x.id,title:displayTitle(x),published,bundled:list===window.initialReleases,
-    tag:Number.isFinite(published)?'YouTube · '+new Date(published).toLocaleDateString('tr-TR'):'YouTube',desc:'',extra:false,clip:false,added:Date.parse(x.added)}
+    tag:Number.isFinite(published)?label+' · '+new Date(published).toLocaleDateString('tr-TR'):'YouTube',desc:'',extra:false,clip:false,added:Date.parse(x.added)}
    if(Object.values(catalog).some(g=>g.some(y=>y.id===x.contentId)))continue
    catalog[x.series].push(libraryItem({...item,contentId:x.contentId}))
    known.add(x.id);changed=true
@@ -49,6 +51,8 @@ const updates=(()=>{
    if(!merge(list))return
    try{localStorage.setItem(key,JSON.stringify(list))}catch{}
    films.splice(0,films.length,...groups.flat())
+   const world=document.querySelector('dialog[open] .world[data-world]')
+   if(world)world.refreshEpisodes?.()
    if(page===0&&!modal.open&&scrollY<50)go(0)
    else if(page===1&&!modal.open&&!$('input')?.value&&scrollY<50)go(1)
   }catch{/* Preserve the last successful catalog when offline. */}

@@ -81,7 +81,7 @@ const sosyal=(()=>{
   if(tab==='yonetmen')content=director()
   if(tab==='ben'||tab==='preview')content=personal(tab==='preview')
   if(tab==='ben'&&window.tvTools)content=window.tvTools.accountBar()+content
-  main.innerHTML='<section class=creators><div class="c-top"><h1><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span></h1><small>Pilot</small></div><p>Yönetmenleri keşfet, takip et ve sevdiğin filmleri beğen.</p><div class="c-tabs">'+tabs.map(([id,t])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+t+'</button>').join('')+'</div>'+content+'<p class=c-note>Profil ve beğeniler bu tarayıcıda saklanır. YouTube hesabını etkilemez.</p></section>'
+  main.innerHTML='<section class=creators><div class="c-top"><h1><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span></h1><small>Pilot</small></div><p>Yönetmenleri takip et, filmleri beğen.</p><div class="c-tabs">'+tabs.map(([id,t])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+t+'</button>').join('')+'</div>'+content+'<p class=c-note>Profil ve beğeniler bu tarayıcıda saklanır. YouTube hesabını etkilemez.</p></section>'
  }
  function openTab(t='kesfet'){
   if(!studio.leave())return
@@ -153,7 +153,7 @@ const sosyal=(()=>{
  $('#creatorsNav').onclick=()=>openTab()
  go=function(n){
   oldGo(n)
-  if(n===1&&!$('.c-goto'))$('main input')?.insertAdjacentHTML('beforebegin','<button class="c-goto" data-tab="kesfet"><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span> · Yönetmenleri keşfet ↗</button>')
+  if(n===1&&!$('.c-goto'))$('#verse-results')?.insertAdjacentHTML('afterend','<button class="c-goto" data-tab="kesfet"><span class="up-word up-creators"><span class="up-prefix">UP-</span>Creators</span> · Yönetmenleri keşfet ↗</button>')
  }
  film=function(id,play=false,guest=false,person=null,auto=play,queue=null){
   id=libraryId(id)

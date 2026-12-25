@@ -352,6 +352,26 @@ dialog:has(.bs-page) article{padding-bottom:calc(10px + env(safe-area-inset-bott
 .sc-fest .sc-action[aria-pressed=true]{background:#163638;color:#86f7da;text-decoration:none;padding:0 14px}
 .sc-fest .sc-chosen .sc-watch{outline:2px solid #86f7da;outline-offset:2px}
 
+/* Katalog ve bölüm ayrıntıları */
+.verse-empty{padding:20px 0}
+.verse-empty p{margin:0 0 14px}
+main:has(input[type=search]:not(:placeholder-shown)) .c-goto{display:none}
+main input[type=search]::placeholder{color:#bdbdcb;opacity:1}
+article .film-back{margin:2px 0}
+article .film-back button{min-height:44px;text-align:left;color:#d2e6ff}
+#screen video.cover{object-fit:contain}
+@media(max-width:680px){
+ main:not(:has(.hero)){padding-top:calc(100px + env(safe-area-inset-top))}
+ main:has(input[type=search]) .definition{font-size:14px;margin-bottom:6px}
+ main input[type=search]{margin-block:6px 2px}
+ header button:not(#brand){min-width:40px;min-height:40px}
+}
+@media(max-height:700px) and (max-width:680px){
+ #screen .cover{max-height:32svh}
+ article:has(.film-back) h2{font-size:clamp(23px,6.5vw,30px);margin-block:6px 12px}
+ article:has(.film-back) .actions{margin-top:10px}
+}
+
 /* UP-HB TV — ana ekran çalışması */
 body:has(.hero){--a:#5bf6ea;--p:clamp(18px,5vw,108px)}
 body:has(.hero) header{padding-top:calc(15px + env(safe-area-inset-top));background:linear-gradient(#05040b99,transparent)}
@@ -413,6 +433,14 @@ body:has(.hero) .collection{flex-basis:35vw}
 body:has(.hero) .rail .collection{flex-basis:clamp(111px,min(33vw,14svh),165px)}
 body:has(.hero) .poster b{font-size:14cqw}
 body:has(.hero) .poster .seal{width:26%}
+}
+@media(max-width:380px){
+ .hero .dots{width:calc(90vw - 56px)}
+ .hero .dots button.active{flex:1}
+}
+@media(max-width:355px){
+ .hero .dots{width:90vw}
+ .hero .dots:after{display:none}
 }
 
 .creators{max-width:1020px;margin:auto;overflow-wrap:anywhere}
