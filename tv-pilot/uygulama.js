@@ -392,6 +392,21 @@ const backstage=[
   [10,'Bugünden başla','Anlatıcı kamerayı kol mesafesinde tutuyor. Arkasındaki yeşil ağaçları ve yüzünün kadrajdaki yerini aklında tut.'],
   [11,'Kışa kes','Bir önceki planla karşılaştır. Yüz hâlâ yakın, ama giysiler ve arka plan değişti. Karla kaplı meydan bizi 1849’a taşıyor.'],
   [12,'Kalabalığın arasına gir','Boş alanın yerini omuzlar ve yüzler alıyor. Anlatıcıya olan mesafemiz pek değişmese de meydanın içinde sıkıştığımızı hissediyoruz.']
+ ]],
+ ['up-b2ec5d32c4ca46f8994e4b47386b09b8','Uzay’ın gözünden Ay','Bakış açısı',17,[
+  [16,'Önce çatıyı tanı','Uzay önde, Galileo teleskobun yanında. Borunun çizgisini gökyüzüne doğru takip et. Bir sonraki planda nereye bakacağını şimdiden biliyorsun.'],
+  [17,'Merceğin arkasına geç','Kadrajın kenarları kararıyor. Ay’ın aydınlık yüzüyle gölgenin buluştuğu yerdeki pürüzlere bak. Artık teleskobun başında sen varsın.'],
+  [18,'Yeniden göz göze','Uzay’ın yüzü bu kez kadrajı dolduruyor. Ay’dan hemen sonra gelen bu ifadeyi nasıl okuyorsun?']
+ ]],
+ ['up-f8eda90b341e4147a343232ae9f78240','Bir pencerede dört mevsim','Zaman',20,[
+  [19,'Pozu bulmak','Lisa dönerken ellerine bak. Sandalyenin kolu ve üst üste gelen eller portredeki tanıdık duruşu nasıl kuruyor?'],
+  [20,'Pencereyi izle','Leonardo’nun tuvali aynı yerde kalıyor. Şimdi gözünü pencereye çevir. Dışarıdaki kar ve yeşeren dallar, atölyede geçen ayları birkaç saniyeye sığdırıyor.'],
+  [21,'Atölyeden yola','Önce ahşap sandığı kapatan eli, sonra uzaklaşan arabayı görüyoruz. Bir ayrıntıdan geniş plana geçince tablonun yolculuğu başlıyor.']
+ ]],
+ ['up-b208955cbbe344599f2df95241002fcc','Bakışın izinde','Alan derinliği',22,[
+  [22,'Önce anlatıcı','Hilal’in yüzü net, arkadaki demirciler bulanık. Ocağın alevi belirince gözün bir an için nereye kayıyor?'],
+  [23,'Kadrajı ikiye böl','Hilal solda, Pisagor sağda. Asılı ağırlıkları ve onlara uzanan eli takip et. İki kişinin aynı karede olması anlatımla deneyi yan yana getiriyor.'],
+  [24,'Sıra telde','Yüzler geride kalıyor. Ön plandaki parmakla telin altındaki küçük köprüye bak. Deneyin hangi ayrıntısını görmen gerektiğini bu kez netlik belirliyor.']
  ]]
 ].map(([id,title,craft,cover,steps],i)=>({x:byId(id),title,craft,cover,steps,i}))
 // Monday 00:00 in Türkiye. Keep this rotation independent of YouTube feed order.
@@ -439,9 +454,51 @@ function updateSpotlight(){
 document.addEventListener('visibilitychange',updateSpotlight)
 setInterval(updateSpotlight,60000)
 const backBrand='<span class="up-word up-backstage"><span class="up-prefix">UP-</span>Backstage</span>'
+// Episode-level production notes, keyed independently of carousel order.
+const productionNotes={
+ 'up-77438a3395124412a168032438c1d045':[
+  ['Hareket','Seedance','İnci Küpeli Kız’ın ekrandan salona geçtiği planlar canlandırıldı.'],
+  ['Ses','ElevenLabs','Hilal’in sesi, konuşma anlarına göre görüntüyle eşleştirildi.'],
+  ['Kurgu','FFmpeg','Geçiş planları hızlandırıldı. Poz anları için deklanşör sesi üretildi.']],
+ 'up-1cc4fbd836174167804e997fa732aa1d':[
+  ['Çizim','Storyboard','Hilde’nin farklı açıları ve sahnelerin sırası aynı sayfada toplandı.'],
+  ['Hareket','Google Flow','Sahne çizimleri ayrı ayrı canlandırıldı.'],
+  ['Kurgu','Python ve FFmpeg','Klipler dikey kurguda birleştirildi. Anlatıcı altyazıları ve kapanış eklendi.']],
+ 'up-6abd70727ee54e6085fbef996004a552':[
+  ['Planlama','Storyboard','Mutfaktan Milet’e geçiş için iki mekânı birbirine bağlayan fener seçildi.'],
+  ['Geçiş','Işık eşleştirmesi','Fenerin sarısı, sarmalın ve gün doğumunun sıcak tonlarıyla eşleştirildi.'],
+  ['Backstage','FFmpeg','Üç kısa plan, ışığın değişimini ayrı ayrı izleyebilmen için sessiz hazırlandı.']],
+ 'up-f9fb9c010710469fa3e4c30dfefd6182':[
+  ['Referans','Codex','Sor Juana’nın görünümünü sahneler arasında korumak için beş karakter kartı hazırlandı.'],
+  ['Görsel','Codex','Bölüm için 15 sahne karesi üretildi. Pencere, mum ve ocak ayrı ışık kaynakları olarak işlendi.'],
+  ['Hareket planı','Google Flow ve Veo','Her kare için kamera hareketini ve karakterin mimiklerini tarif eden ayrı bir komut hazırlandı.']],
+ 'up-bc15689a736747bd907bd1060a900d6e':[
+  ['Hazırlık','Kadraj eşleştirmesi','Bugünün ve 1849’un meydanı için anlatıcının yüzü benzer ölçekte tutuldu.'],
+  ['Hareket planı','Google Flow ve Veo','Dikey kareler için kar, kalabalık ve kamera hareketleri sahne sahne tarif edildi.'],
+  ['Kurgu','Python ve FFmpeg','Ham kurgu 1,25 kat hızlandırıldı. Altyazılar ve kapanış kartı eklendi.']],
+ 'up-b2ec5d32c4ca46f8994e4b47386b09b8':[
+  ['Referans','Higgsfield','Uzay’ın yüz ve kostüm kartları, Galileo’nun bulunduğu çatı sahnesinde birlikte kullanıldı.'],
+  ['Canlandırma','Seedance 2.5','Higgsfield’da altı klip üretildi. Uzay’ın İngilizce konuşması görüntüyle birlikte oluşturuldu.'],
+  ['Kurgu','Python ve FFmpeg','Klipler birleştirildi. Türkçe altyazılar ve kapanış eklendi. Burada ilk ve üçüncü klibin taslaklarını görüyorsun.']],
+ 'up-f8eda90b341e4147a343232ae9f78240':[
+  ['Araştırma','Louvre ve müze arşivleri','Özgün portre ve dönem kaynakları incelendi. Lisa ile Leonardo’ya kurmaca diyalog yazılmadı.'],
+  ['Görsel plan','Storyboard','Dokuz canlandırma karesi ve finaldeki özgün tablo tek panoda sıralandı.'],
+  ['Backstage','FFmpeg','Poz, mevsim geçişi ve sandık sahneleri arşivdeki üç ayrı klipten sessiz olarak hazırlandı.']],
+ 'up-b208955cbbe344599f2df95241002fcc':[
+  ['Planlama','Storyboard','23 kare hazırlandı. Konuşma anları için altı yakın plan da bu karelere dahil edildi.'],
+  ['Canlandırma','Google Flow','Hilal, sahneleri ayrı ayrı canlandırdı ve klipleri birleştirerek ilk kurguyu oluşturdu.'],
+  ['Son kurgu','Altyazı ve ses','44 satır altyazı eklendi. Çekiç ve tel seslerinin duyulması için bu anlarda müzik kapatıldı.']]
+}
+function productionCard(id){
+ const notes=productionNotes[id]
+ if(!notes)return ''
+ return `<details class="bs-credits"><summary>Yapım künyesi</summary><ol>${notes.map(([stage,tool,description])=>
+  `<li><small>${esc(stage)}</small><strong>${esc(tool)}</strong><p>${esc(description)}</p></li>`).join('')}</ol></details>`
+}
 function backstageShelf(){
+ const shelf=[...backstage.slice(5),...backstage.slice(0,5)]
  return `<div class="bs-heading"><h2>${backBrand}</h2><small>Kamera arkası</small></div>
- <div class="rail bs-rail">${backstage.filter(b=>b.x).map(b=>`<button class="bs-card" onclick="behind(${b.i})">
+ <div class="rail bs-rail">${shelf.filter(b=>b.x).map(b=>`<button class="bs-card" onclick="behind(${b.i})">
  <span class="bs-art"><img loading="lazy" src="medya/sahne/${b.cover}.jpg" alt=""><span>${b.craft}</span><b>${b.title}</b></span>
  <small>${esc(names[b.x.n])}</small></button>`).join('')}</div>`
 }
@@ -454,11 +511,14 @@ function behind(i,origin='home'){
  show(`<div class="bs-page"><div class="bs-label">${backBrand}</div>
  <button class="bs-back">‹　${esc(names[x.n])} · ${esc(x.title)}</button>
  <h2>${title}</h2>
+ ${productionCard(x.id)}
  <div class="bs-stage"></div>
  <div class="bs-shots" role="group" aria-label="Planlar">${steps.map(([num,name],k)=>`<button aria-label="${k+1}. plan · ${name}"><img src="medya/sahne/${num}.jpg" alt=""><b>0${k+1}</b></button>`).join('')}</div>
  <div class="bs-text" aria-live="polite"></div>
  <div class="bs-nav"><button class="pill">‹　Önceki</button><button class="pill">Sonraki plan　›</button></div>
  <button class="bs-watch" onclick="film('${x.id}',true)">▶　Bölümü izle</button></div>`)
+ const credits=article.querySelector('.bs-credits')
+ if(credits)credits.ontoggle=()=>{if(credits.open)stage.querySelector('video')?.pause()}
  const stage=$('.bs-stage'),buttons=[...article.querySelectorAll('.bs-shots button')]
  const [prev,next]=article.querySelectorAll('.bs-nav button')
  $('.bs-back').onclick=()=>fromSeries?series(x.n):film(x.id)
