@@ -362,9 +362,10 @@ window.tvTools=(()=>{
   if(location.protocol==='file:')return
   const [kind,id]=location.hash.slice(1).split('/')
   if(kind==='creators'){
-   route=tabState(4)
-   history.replaceState(route,'',cleanUrl())
-   if(page!==4)restore(route)
+   const target=id==='deniz'?'deniz':'kesfet'
+   route=tabState(4,target)
+   history.replaceState(route,'',target==='deniz'?location.href:cleanUrl())
+   if(page!==4||target==='deniz'&&!$('.den-profile'))sosyal.openTab(target)
    return
   }
   if(kind!=='film'&&kind!=='character'){

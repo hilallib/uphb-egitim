@@ -141,6 +141,73 @@ const sosyal=(()=>{
    }
   }catch{msg.textContent='Kart hazırlanamadı. Bağlantını kontrol edip tekrar dene.'}
  }
+ const examples=[
+  {name:'Ayın Peşinde',note:'Bir yelkenli, ay ışığının suya çizdiği yolu takip ediyor.',craft:'Su yüzeyini kısa yatay çizgilerle kurdum. Tekne ilerlerken ayın yansıması yerinde kalıyor.'},
+  {name:'Günün İlk Uçuşu',note:'Vadinin üstünde bir balon yükselirken ilk kuş sürüsü güneşi geçiyor.',craft:'Öndeki ve arkadaki dağları farklı hızlarda kaydırdım. Balon yükselirken vadinin derinliği böyle ortaya çıkıyor.'}
+ ]
+ const demoKey='ornek-deniz-v1'
+ let demo=read(demoKey,{following:false,liked:[]})
+ const guestPortrait='<img src="demo/deniz.svg" class="c-avatar" alt="">'
+ const guestFollow=()=>`<button class="pill c-follow" data-d-follow aria-pressed="${demo.following}">${demo.following?'✓ Takiptesin':'＋ Takip et'}</button>`
+ const guestLike=i=>`<button class="c-heart" data-d-like="${i}" aria-pressed="${demo.liked.includes(i)}" aria-label="${demo.liked.includes(i)?'Beğeniyi kaldır':'Beğen'} · ${examples[i].name}">${icon}</button>`
+ const guestTile=()=>`<div class="den-row"><button data-deniz>${guestPortrait}<span><b>Deniz Işık</b><small>Örnek profil · 2 film</small></span></button>${guestFollow()}</div>`
+ const guestWorks=(ids=[0,1])=>`<div class="den-grid">${ids.map(i=>`<div><button class="den-film" data-d-film="${i}"><img src="demo/${i}.jpg" alt=""><span>▶　0:08</span><b>${examples[i].name}</b><small>Deniz Işık · Örnek</small></button>${guestLike(i)}</div>`).join('')}</div>`
+ demo.liked=examples.map((_,i)=>i).filter(i=>demo.liked?.includes(i))
+ let denReturn='kesfet'
+ function guestPage(){
+  return `<button class="c-back" data-tab="${denReturn}">‹　${denReturn==='ben'?'Profilime dön':denReturn==='takip'?'Takip ettiklerime dön':'Keşfete dön'}</button>
+   <section class="c-profile c-director den-profile">
+   <div class="c-banner"><img src="demo/0.jpg" alt=""><span>Örnek profil</span></div>
+   <div class="c-identity">${guestPortrait}${guestFollow()}</div>
+   <div class="c-details"><h2>Deniz Işık</h2>
+   ${badges(['Animatör','Yönetmen'])}
+   <p>Gün doğmadan önceki renkleri topluyorum. Kısa animasyonlarımda rüzgârı bir yelkenin kıvrımından ya da bir balonun salınışından anlatmayı seviyorum.</p>
+   <div class="c-numbers"><span><b>2</b> kısa film</span><span><b data-d-count>${12+Number(demo.following)}</b> takipçi</span><span><b>1</b> takip edilen</span></div>
+   </div></section>
+   <div class="c-portfolio-title"><h2>Portfolyo</h2><small>Animasyon</small></div>
+   ${guestWorks()}
+   <p class="c-note">Deniz kurgusal bir yönetmen. Sayılar örnektir. Takip ve beğenilerin bu denemede kalır.</p>
+   <button class="c-back" data-d-reset>Deniz ile etkileşimleri sıfırla</button>`
+ }
+ function guestFilm(i){
+  const x=examples[i]
+  show(`<section class="den-detail"><div class="eyebrow">Örnek film　·　0:08</div>
+  <video src="demo/${i}.mp4" poster="demo/${i}.jpg" controls playsinline muted preload="metadata" aria-label="${x.name}"></video>
+  <div class="den-title"><h2>${x.name}</h2>${guestLike(i)}</div>
+  <button class="den-name" data-deniz>${guestPortrait}Deniz Işık　↗</button><p>${x.note}</p>
+  <details class="bs-credits"><summary>Yapım künyesi</summary><ol><li><small>Örnek yönetmen notu</small><p>${x.craft}</p></li><li><small>Animasyon</small><strong>Canvas ve FFmpeg</strong><p>Bu pilot için çizildi. 24 kare/sn · Sessiz.</p></li></ol></details>
+  <button class="pill" data-d-film="${1-i}">${examples[1-i].name}　›</button></section>`)
+  if(!paused&&!navigator.connection?.saveData)$('.den-detail video').play().catch(()=>{})
+ }
+ function demoClick(b){
+  if(b.hasAttribute('data-deniz')){
+   if(modal.open)modal.close()
+   if(tab!=='deniz'){denReturn=tab;openTab('deniz')}
+   else scrollTo(0,0)
+   return
+  }
+  if(b.dataset.dFilm!==undefined){guestFilm(Number(b.dataset.dFilm));return}
+  const update=next=>{
+   if(!save(demoKey,next))return false
+   demo=next;return true
+  }
+  if(b.hasAttribute('data-d-reset')){
+   if(update({following:false,liked:[]})){render();scrollTo(0,0)}
+  }else if(b.hasAttribute('data-d-follow')){
+   if(!update({...demo,following:!demo.following}))return
+   if(tab==='takip'&&!modal.open)render()
+   else{
+    document.querySelectorAll('[data-d-follow]').forEach(el=>el.outerHTML=guestFollow())
+    if($('[data-d-count]'))$('[data-d-count]').textContent=12+Number(demo.following)
+    if(tab==='ben')render()
+   }
+  }else if(b.dataset.dLike!==undefined){
+   const i=Number(b.dataset.dLike)
+   if(!update({...demo,liked:demo.liked.includes(i)?demo.liked.filter(n=>n!==i):[i,...demo.liked]}))return
+   document.querySelectorAll('[data-d-like="'+i+'"]').forEach(el=>el.outerHTML=guestLike(i))
+   if(tab==='ben')render()
+  }
+ }
  function shelfHTML(){
   if(shelf==='films')return filmList()
   if(shelf==='backstage')return backstageShelf()
@@ -176,7 +243,7 @@ const sosyal=(()=>{
     ${badges(p?.roles?.length?p.roles:p?['İzleyici']:[])}
     <p>${esc(p?.bio||(p?'':'Adını ya da rumuzunu seç. Hikâyeni anlat ve filmlerini bir araya getir.'))}</p>
     ${p?cardButton("mine"):''}
-    ${preview?'':'<div class=c-stats><button data-tab="takip">'+Number(state.follow)+' takip edilen</button><button data-followers>Takipçilerim ↗</button><button data-liked>'+state.likes.length+' beğeni ↓</button></div>'}</div>
+    ${preview?'':'<div class=c-stats><button data-tab="takip">'+(Number(state.follow)+Number(demo.following))+' takip edilen</button><button data-followers>1 takipçi · Örnek ↗</button><button data-liked>'+(state.likes.length+demo.liked.length)+' beğeni ↓</button></div>'}</div>
    </section>
    ${!preview&&window.tvTools?window.tvTools.accountBar():''}
    <div class="c-portfolio-title"><h2>Portfolyo</h2>${p&&!preview?'<button data-tab="preview">Önizle ↗</button>':''}</div>
@@ -184,7 +251,7 @@ const sosyal=(()=>{
    ${preview?'':'<button class="c-studio-go" onclick="go(3)">UP-Studios · Film atölyesine git ↗</button>'}
    <p class="c-note">Bu seçki yalnızca senin ekranında görünür. Taslaklar yönetime gönderilmez. Katalogda yayın için yönetici onayı gerekir.</p>
    ${preview?'':submissionList(drafts)+awardShelf(drafts)}
-   ${preview?'':'<h2 id=c-liked tabindex="-1">Beğendiklerim</h2>'+(state.likes.length?works(state.likes.map(byId).filter(Boolean)):'<p>Filmlerde kalbe dokunduğunda burada görünecekler.</p>')}`
+   ${preview?'':'<h2 id=c-liked tabindex="-1">Beğendiklerim</h2>'+(demo.liked.length?guestWorks(demo.liked):'')+(state.likes.length?works(state.likes.map(byId).filter(Boolean)):demo.liked.length?'':'<p>Filmlerde kalbe dokunduğunda burada görünecekler.</p>')}`
  }
  function project(i){
   const drafts=studio.drafts()
@@ -195,8 +262,10 @@ const sosyal=(()=>{
  function render(){
   const tabs=[['kesfet','Keşfet'],['takip','Takip ettiklerim'],['ben','Profilim']]
   let content=''
-  if(tab==='kesfet')content=spotlight()+'<h2>Filmlerden bir seçki</h2>'+works(covers)
+  if(tab==='kesfet')content=spotlight()+guestTile()+'<h2>Filmlerden bir seçki</h2>'+works(covers)
   if(tab==='takip')content=state.follow?spotlight()+'<h2>Takip ettiğin yönetmenden</h2>'+works(covers):'<div class=c-empty><h2>Kimleri takip ediyorsun?</h2><p>Takip ettiğin yönetmenlerin filmlerini burada bulabilirsin.</p><button class=pill data-tab="kesfet">Yönetmenleri keşfet →</button></div>'
+  if(tab==='takip'&&demo.following)content=guestTile()+guestWorks()+(state.follow?content:'')
+  if(tab==='deniz')content=guestPage()
   if(tab==='yonetmen')content=director()
   if(tab==='ben'||tab==='preview')content=personal(tab==='preview')
   
@@ -285,6 +354,7 @@ const sosyal=(()=>{
  document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
+  demoClick(b)
   if(b.dataset.creatorCard)creatorCard(b.dataset.creatorCard==='official')
   if(b.hasAttribute('data-liked')){
    const target=$('#c-liked')
@@ -302,7 +372,7 @@ const sosyal=(()=>{
   }
   if(b.hasAttribute('data-project'))project(Number(b.dataset.project))
   if(b.dataset.tab)openTab(b.dataset.tab)
-  if(b.hasAttribute('data-followers'))show('<section class="sc-sheet"><h2>Takipçilerim</h2><p>Bu profil yalnızca bu cihazda. Üyelik açıldığında seni takip eden yönetmenler ve izleyiciler burada görünecek.</p></section>')
+  if(b.hasAttribute('data-followers'))show('<section class="sc-sheet"><h2>Takipçilerim</h2><p>Bu denemede Deniz seni takip ediyor.</p>'+guestTile()+'</section>')
   if(b.hasAttribute('data-edit'))edit()
   if(b.hasAttribute('data-person')){returnTab=page===4&&tab==='takip'?'takip':'kesfet';shelf='series';if(modal.open)modal.close();openTab('yonetmen')}
   if(b.hasAttribute('data-follow')&&saveState({...state,follow:!state.follow})){
@@ -319,5 +389,6 @@ const sosyal=(()=>{
   if(page===4&&tab==='yonetmen')render()
  })
  if(location.hash==='#creators')openTab()
+ if(location.hash==='#creators/deniz')openTab('deniz')
  return {openTab,refresh:render}
 })()
