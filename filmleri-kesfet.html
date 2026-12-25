@@ -23,6 +23,14 @@ em{color:#ff81cb}p{font-size:clamp(16px,1.6vw,21px);color:#dfdce8;max-width:43ch
 main a{display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:40px;background:#fff;color:black;font-weight:650;padding:14px 24px}
 main a:hover{background:#00fff4}a:focus-visible,button:focus-visible{outline:3px solid #00fff4;outline-offset:5px}
 @media(max-width:560px){h1 em{display:block;margin-top:6px}header{font-size:14px}main{padding-bottom:54px}}
+#tv-logo,#tv-intro{border:0;padding:0;border-radius:0;background:transparent;width:auto;height:auto;touch-action:manipulation}
+#tv-logo img{display:block}
+#tv-intro:not([hidden]){position:fixed;inset:0;width:100%;height:100%;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#10152a,#020208 61%)}
+#tv-intro img{width:min(56vw,340px)}
+#tv-intro.running{animation:perde 4.35s both}
+@keyframes perde{0%,86%{opacity:1}100%{opacity:0}}
+@media(max-height:560px){#tv-intro img{width:min(42svh,50vw)}}
+body:has(#tv-intro:not([hidden])){overflow:hidden}
 </style>
 </head>
 <body>
@@ -34,6 +42,64 @@ main a:hover{background:#00fff4}a:focus-visible,button:focus-visible{outline:3px
 <p>Yapay zekâ dizileri, kısa filmler ve animasyonlar cebine geliyor. İlk gösterimleri ve çıkış haberini Instagram’da takip et.</p>
 <a href="https://www.instagram.com/uphb.tv/" target="_blank" rel="noopener noreferrer">@uphb.tv’yi takip et <span aria-hidden="true">↗</span></a>
 </main>
+<button id="tv-intro" type="button" hidden aria-label="UP-HB TV açılışını sesli oynat"><img alt=""></button>
+<script>
+(()=>{
+ const intro=document.getElementById('tv-intro');
+ const image=intro.querySelector('img');
+ const logo=document.querySelector('main img');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const reel=new Audio();
+ const replay=document.createElement('button');
+ replay.id='tv-logo';
+ replay.type='button';
+ replay.setAttribute('aria-label','UP-HB TV açılışını sesli tekrar oynat');
+ logo.replaceWith(replay);
+ replay.append(logo);
+ let timer, playing=false, run=0;
+ function finish(){
+   clearTimeout(timer);
+   intro.hidden=true;
+   intro.classList.remove('running');
+   reel.pause();
+   playing=false;
+   run++;
+ }
+ function start(){
+   finish();
+   const current=run;
+   intro.hidden=false;
+   intro.setAttribute('aria-label','UP-HB TV açılışını sesli oynat');
+   timer=window.setTimeout(finish,6000);
+   image.onload=()=>{
+     if(current!==run)return;
+     clearTimeout(timer);
+     intro.classList.add('running');
+     timer=window.setTimeout(finish,4600);
+   };
+   image.onerror=finish;
+   // Her gösterimde SVG zaman çizelgesini baştan başlat.
+   image.src='yz-film/medya/uphb-tv-acilis.svg#'+current;
+   if(!reel.src)reel.src='yz-film/medya/uphb-tv-makara.wav';
+   reel.currentTime=0;
+   reel.play().then(()=>{
+     if(current!==run)return;
+     playing=true;
+     intro.setAttribute('aria-label','Açılışı geç');
+   }).catch(()=>{ /* Otomatik ses engellendiğinde dokunmayı bekle. */ });
+ }
+ intro.onclick=()=>playing ? finish() : start();
+ replay.onclick=start;
+ intro.onanimationend=finish;
+ document.addEventListener('keydown',event=>{
+   if(!intro.hidden && ['Tab','Escape'].includes(event.key))finish();
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
+ window.addEventListener('pagehide',finish);
+ reduce.addEventListener('change',finish);
+ if(!reduce.matches && !document.hidden)start();
+})();
+</script>
 <script src="js/sinema-uzay.js"></script>
 <script>
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
