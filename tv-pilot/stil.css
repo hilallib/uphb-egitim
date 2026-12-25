@@ -422,6 +422,40 @@ dialog:has(.st-crop){max-height:96svh}
  dialog:has(.st-crop) article{padding-bottom:14px}
 }
 
+/* Bölüm oynatıcısı */
+.watch-bar,.watch-steps,.watch-resume{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.watch-bar,.watch-resume{margin:10px 0}
+.watch-bar{justify-content:flex-end}
+.watch-steps,.watch-full,.watch-resume{border:1px solid #ffffff26;background:#ffffff08;border-radius:14px}
+.watch-steps{flex:1;min-width:0;gap:2px}
+.watch-bar button,.watch-resume button{font-weight:600;min-height:44px;padding:0 12px;font-size:14px}
+.watch-steps small{font:500 12px system-ui;color:#c1c6d6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.watch-bar button:disabled{opacity:.38;cursor:default}
+.watch-full{display:grid;place-items:center;flex:none;width:46px}
+.watch-full svg{width:20px;height:20px}
+.watch-resume{padding-left:12px;font-size:14px;font-variant-numeric:tabular-nums;color:#a1e6ff}
+.watch-resume button{color:white}
+#screen.watch-playing{background:black;border-radius:12px;overflow:hidden}
+#screen.watch-playing iframe,#screen.watch-playing video.cover{display:block;height:auto;width:100%;max-height:55svh;margin:0;object-fit:contain}
+#screen.watch-playing :is(video,iframe):fullscreen{height:100%;width:100%;max-height:none;border-radius:0}
+#alert:not(:empty){margin:12px 0;padding:12px 14px;border:1px solid #ffc78055;border-radius:16px;background:#251f1b}
+#alert p{margin:0 0 6px;color:#ffe4c5;font-size:15px}
+#alert>div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#alert button.fx-btn,#alert a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;margin:0;width:auto;padding:8px 11px}
+#alert a{color:#ffdda1}
+article:has(#alert a) .actions>a[href*="youtube.com/watch"]{display:none}
+@media(max-width:370px){.watch-steps button{padding-inline:7px;font-size:13px}.watch-resume button{font-size:13px;padding-inline:8px}}
+@media(orientation:landscape) and (max-height:540px){
+ dialog:has(.watch-playing){width:100%;max-height:100dvh;border:0;border-radius:0;background:#07070c}
+ dialog:has(.watch-playing) article{padding:0 calc(52px + env(safe-area-inset-right)) 30px calc(52px + env(safe-area-inset-left))}
+ dialog:has(.watch-playing) .close{margin:0 5px -42px auto;top:5px}
+ #screen.watch-playing :is(iframe,video.cover):not(:fullscreen){height:calc(100dvh - 66px);max-height:none}
+ .watch-playing+.watch-bar{margin:8px auto;max-width:640px}
+}
+#screen.watch-failed>:not(.watch-fallback),.watch-failed~.watch-bar .watch-full,.watch-failed~.watch-resume{display:none}
+.watch-fallback{width:100%;height:clamp(110px,23svh,200px);display:block;object-fit:contain}
+.watch-resume span{white-space:nowrap}
+
 /* UP-HB TV — ana ekran çalışması */
 body:has(.hero){--a:#5bf6ea;--p:clamp(18px,5vw,108px)}
 body:has(.hero) header{padding-top:calc(15px + env(safe-area-inset-top));background:linear-gradient(#05040b99,transparent)}

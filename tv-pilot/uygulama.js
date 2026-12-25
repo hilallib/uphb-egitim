@@ -25,8 +25,15 @@ function meter(x){
  if(!t)return ''
  return (d?'<progress value="'+t+'" max="'+d+'"></progress>':'')+'<small class="stamp">'+stamp(t)+' kaldığın yer</small>'
 }
+function updateWatchClock(){
+ const clock=$('.watch-playing~.watch-resume span')
+ if(!clock||!currentId||!player?.getCurrentTime)return
+ const t=Math.floor(player.getCurrentTime()),d=Math.floor(player.getDuration?.())
+ if(!Number.isFinite(t)||t<0)return
+ clock.textContent=stamp(t)+(Number.isFinite(d)&&d>0?' / '+stamp(d):'')
+}
 function remember(){
- if(!currentId||!player?.getCurrentTime)return
+ if(!currentId||!player?.getCurrentTime||!player.getDuration||!player.getPlayerState)return
  const t=Math.floor(player.getCurrentTime()),d=Math.floor(player.getDuration())
  if(!Number.isFinite(t)||t<1||player.getPlayerState()===0)return
  delete positions[currentId];positions[currentId]=t
@@ -207,7 +214,7 @@ function hero(i){
  heroMedia(h,x)
  h.insertAdjacentHTML('beforeend',`
  ${!paused&&navigator.onLine?'<button class="sound" onclick="toggleSound()"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path/></svg></button>':''}
- <div class=copy><div class=eyebrow><span class="originalsLogo" aria-hidden="true"></span><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></div><div class="originalNote">Hilal Baktaş imzalı özgün film ve diziler</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn('▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
+ <div class=copy><div class=eyebrow><span class="originalsLogo" aria-hidden="true"></span><span class="up-word up-originals"><span class="up-prefix">UP-</span>Originals</span></div><div class="originalNote">Hilal Baktaş imzalı özgün film ve diziler</div><h1>${esc(names[x.n])}</h1><p>${esc(x.tag.split(' · ')[0])} &nbsp;·&nbsp; ${esc(x.title)}</p><div class=actions>${btn(positions[x.id]?'▶ Devam et':'▶ &nbsp; İzle',"film('"+x.id+"',true)",true)}${btn('Seriyi keşfet &nbsp; →','series('+x.n+')')}</div></div>
  <div class=dots data-count="${String(index+1).padStart(2,'0')} / ${featured.length}">${featured.map((a,j)=>`<button aria-label="${esc(names[a.n])}" aria-current="${index===j}" class="${index===j?'active':''}" onclick="hero(${j})"><span></span></button>`).join('')}</div>`)
  audioLabel();syncHero(true)
  h.onclick=e=>{
@@ -270,8 +277,8 @@ function go(n){
  studio.home()
  }
 }
-let activeSlot=null
-function stop(){activeSlot=null;window.tvTools?.cancelNext();remember();currentId=null;clearInterval(ticker);if(player?.destroy)player.destroy();player=null}
+let activeSlot=null,loadTimer,clockTimer
+function stop(){clearInterval(clockTimer);clearTimeout(loadTimer);activeSlot=null;window.tvTools?.cancelNext();remember();currentId=null;clearInterval(ticker);if(player?.destroy)player.destroy();player=null}
 function show(html){stopCard();themeAudio.pause();stop();article.innerHTML=html;modal.showModal();modal.scrollTop=0;$('.hero-media:not(.past) video')?.pause()}
 const worlds=[
  ['#ffde65','Bodrum · Dikey dizi','Saat 04.07. Bodrum’da bir avluda, müzik kutusu valsin son notasından hemen önce susar. Hilde, eksik notanın peşine düşer.','Hilde'],
@@ -618,15 +625,76 @@ function series(n,tab=0){
  }
 }
 function toggle(id){saved=saved.includes(id)?saved.filter(v=>v!==id):[id,...saved];$('#fav').textContent=save('saved',saved)?saved.includes(id)?'✓ Listemde':'+ Listeme ekle':'Kayıt yapılamadı';if(page===2)go(2)}
+function watchControls(x,items,play,open){
+ const index=items.indexOf(x),screen=$('#screen')
+ const bar=document.createElement('div')
+ bar.className='watch-bar'
+ if(items.length>1&&index>=0){
+  const group=document.createElement('div')
+  group.className='watch-steps'
+  const step=(target,label,arrow)=>{
+   const button=document.createElement('button')
+   button.type='button'
+   button.textContent=arrow<0?'‹ '+label:label+' ›'
+   button.disabled=!target
+   if(target){
+    button.title=target.title
+    button.setAttribute('aria-label',label+' · '+target.title)
+    button.onclick=()=>open(target,true)
+   }
+   group.append(button)
+  }
+  step(items[index-1],'Önceki',-1)
+  const count=document.createElement('small')
+  count.textContent=(index+1)+' / '+items.length
+  group.append(count)
+  step(items[index+1],'Sonraki',1)
+  bar.append(group)
+ }
+ if(play&&document.fullscreenEnabled){
+  const full=document.createElement('button')
+  full.className='watch-full';full.setAttribute('aria-label','Tam ekran')
+  full.title='Tam ekran'
+  full.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>'
+  full.disabled=true
+  full.onclick=async()=>{
+   const media=screen.querySelector('iframe,video')
+   if(!media)return
+   try{await media.requestFullscreen()}
+   catch{if(screen.isConnected)$('#alert').textContent='Tam ekran için videonun kendi tam ekran düğmesini kullan.'}
+  }
+  bar.append(full)
+ }
+ if(bar.children.length){
+  if(play)screen.after(bar)
+  else $('#fav').parentElement.after(bar)
+ }
+ const t=positions[x.id]
+ if(t||play){
+  const resume=document.createElement('div')
+  resume.className='watch-resume'
+  resume.innerHTML='<span>'+stamp(t||0)+(lengths[x.id]?' / '+stamp(lengths[x.id]):'')+'</span><button>↺ Baştan izle</button>'
+  resume.querySelector('button').onclick=()=>{
+   if(!navigator.onLine){window.tvTools?.retry(x);return}
+   stop()
+   delete positions[x.id];save('positions',positions)
+   open(x,true)
+  }
+  if(play)bar.isConnected?bar.after(resume):screen.after(resume)
+  else $('#fav').parentElement.before(resume)
+ }
+}
 function film(id,play=false,guest=false,person=null,auto=play,queue=null){
  id=libraryId(id)
  window.tvTools?.visit(page,'film',[id,false,guest,person,false,queue])
  const x=byId(id),g=queue!==null?selection(queue):person!==null?roles(cast[person]):guest!==false?visits(guest):groups[x.n].filter(y=>y.extra===x.extra),next=g[g.indexOf(x)+1],isFile=x.source.kind==='file',url=isFile?x.source.url:'https://www.youtube.com/watch?v='+x.source.videoId
+ const open=(item,start)=>film(item.id,start,guest,person,start,queue)
  const parentSeries=guest!==false?guest:x.n,tab=guest!==false?-1:x.extra?1:0
  if(!navigator.onLine)play=false
  if(play&&location.protocol==='file:'){window.open(url,'_blank','noopener');play=false}
- show(`<div id=screen>${play?'<div id=yt>Oynatıcı yükleniyor…</div>':x.clip&&navigator.onLine?'<video class=cover controls muted playsinline poster="'+img(x)+'" '+(paused||navigator.connection?.saveData?'preload="none"':'autoplay')+' src="'+clip(x)+'"></video><small>Önizleme</small>':'<img class=cover alt="" src="'+img(x)+'">'}</div><div id=alert role=status></div><p class="film-back"><button onclick="${queue!==null?'collection('+queue+')':person!==null?'character('+person+')':'series('+parentSeries+','+tab+')'}">‹ &nbsp; ${esc(queue!==null?collections[queue][0]:person!==null?cast[person].name:names[parentSeries])}</button></p><small>${esc(x.tag)}</small><h2>${esc(x.title)}</h2><div class=actions>${play?isFile?'':'<a target=_blank rel=noopener href="'+url+'">YouTube’da aç ↗</a>':btn(positions[id]?'▶ Devam et':'▶ Filmi izle',"film('"+id+"',true,"+guest+","+person+",true,"+queue+")",true)}<button class=pill id=fav onclick="toggle('${id}')">${saved.includes(id)?'✓ Listemde':'+ Listeme ekle'}</button></div>${isFile?'':'<p><a href="https://www.youtube.com/@hilal_baktas" target="_blank" rel="noopener">YouTube · @hilal_baktas ↗</a></p><small>Oynatıcı açılınca YouTube ve Google hizmetlerine bağlanırsın. <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">Gizlilik ↗</a></small>'}<p>${esc(x.desc)}</p>${next?btn('Sıradaki &nbsp; → &nbsp; '+esc(next.title),"film('"+next.id+"',true,"+guest+","+person+",true,"+queue+")") :''}`)
- window.tvTools?.filmActions(x,play)
+ show(`<div id=screen>${play?'<div id=yt>Oynatıcı yükleniyor…</div>':x.clip&&navigator.onLine?'<video class=cover controls muted playsinline poster="'+img(x)+'" '+(paused||navigator.connection?.saveData?'preload="none"':'autoplay')+' src="'+clip(x)+'"></video><small>Önizleme</small>':'<img class=cover alt="" src="'+img(x)+'">'}</div><div id=alert role=status></div><p class="film-back"><button onclick="${queue!==null?'collection('+queue+')':person!==null?'character('+person+')':'series('+parentSeries+','+tab+')'}">‹ &nbsp; ${esc(queue!==null?collections[queue][0]:person!==null?cast[person].name:names[parentSeries])}</button></p><small>${esc(x.tag)}</small><h2>${esc(x.title)}</h2><div class=actions>${play?isFile?'':'<a target=_blank rel=noopener href="'+url+'">YouTube’da aç ↗</a>':btn(positions[id]?'▶ Devam et':'▶ Filmi izle',"film('"+id+"',true,"+guest+","+person+",true,"+queue+")",true)}<button class=pill id=fav onclick="toggle('${id}')">${saved.includes(id)?'✓ Listemde':'+ Listeme ekle'}</button></div>${isFile?'':'<p><a href="https://www.youtube.com/@hilal_baktas" target="_blank" rel="noopener">YouTube · @hilal_baktas ↗</a></p><small>Oynatıcı açılınca YouTube ve Google hizmetlerine bağlanırsın. <a href="https://policies.google.com/privacy?hl=tr" target="_blank" rel="noopener">Gizlilik ↗</a></small>'}<p>${esc(x.desc)}</p>`)
+ watchControls(x,g,play,open)
+ window.tvTools?.filmActions(x,play,()=>open(x,true))
  if(person===null)for(const c of cast.filter(c=>inCast(c,x)))article.insertAdjacentHTML('beforeend',`<button class="author-link cast-shortcut" onclick="character(${c.i})"><img src="${c.src}.jpg" alt="">${c.name} · Karakteri keşfet ↗</button>`)
  article.insertAdjacentHTML('beforeend',backstageLink(backstage.find(b=>b.x===x),'film'))
  const visitor=visitorFor(x)
@@ -634,10 +702,44 @@ function film(id,play=false,guest=false,person=null,auto=play,queue=null){
  if(!navigator.onLine){window.tvTools?window.tvTools.retry(x):$('#alert').textContent='İzlemek için internete bağlanıp filmi tekrar aç.';return}
  if(!play)return
  currentId=id
- const fail=()=>{if(currentId===id&&slot===activeSlot&&$('#alert'))window.tvTools?window.tvTools.retry(x):$('#alert').textContent='Oynatıcı açılamadı. YouTube’da aç bağlantısını deneyebilirsin.'}
+ const slot=activeSlot=$('#yt')
+ slot.apiFailed=fail
+ $('#screen').classList.add('watch-playing')
+ const valid=()=>currentId===id&&slot===activeSlot&&modal.open
+ function ready(){
+  if(!valid())return
+  clearTimeout(loadTimer)
+  clearInterval(clockTimer)
+  clockTimer=setInterval(updateWatchClock,1000)
+  const full=$('.watch-full')
+  if(full)full.disabled=false
+  const msg=$('#alert')
+  if(msg?.dataset.slow&&navigator.onLine){msg.replaceChildren();delete msg.dataset.slow}
+ }
+ function fail(error){
+  if(!valid())return
+  clearTimeout(loadTimer)
+  remember()
+  clearInterval(clockTimer)
+  const panel=$('#screen')
+  panel.classList.add('watch-failed')
+  if(!panel.querySelector('.watch-fallback')){
+   const picture=document.createElement('img')
+   picture.src=img(x);picture.alt=x.title;picture.className='watch-fallback'
+   panel.append(picture)
+  }
+  if(window.tvTools)window.tvTools.retry(x,error?.data)
+  else $('#alert').textContent='Oynatıcı açılamadı. Lütfen tekrar dene.'
+ }
+ loadTimer=setTimeout(()=>{
+  if(!valid()||!navigator.onLine)return
+  if(!window.YT?.Player&&$('#api'))$('#api').dataset.failed='1'
+  $('#alert').dataset.slow='1'
+  window.tvTools?.retry(x,'slow')
+ },12000)
  function finished(){
- if(currentId!==id)return
-
+ if(!valid())return
+ clearTimeout(loadTimer)
  currentId=null;delete positions[id];save('positions',positions)
  watched[id]=true;save('watched',watched)
  if(next&&window.tvTools?.autoNext()&&(queue!==null||next.n===x.n&&next.extra===x.extra)){
@@ -648,7 +750,6 @@ function film(id,play=false,guest=false,person=null,auto=play,queue=null){
  else if(person!==null)character(person)
  else series(parentSeries,tab)
  }
- const slot=activeSlot=$('#yt')
  playbackSkip(x,slot)
  if(isFile){
   const v=document.createElement('video')
@@ -657,19 +758,20 @@ function film(id,play=false,guest=false,person=null,auto=play,queue=null){
   player={seekTo:t=>{v.currentTime=t},getCurrentTime:()=>v.currentTime,getDuration:()=>v.duration,
    getPlayerState:()=>v.ended?0:v.paused?2:1,
    destroy(){v.onpause=v.onended=v.onerror=v.onloadedmetadata=null;v.pause();v.removeAttribute('src');v.load()}}
-  v.onloadedmetadata=()=>{if(positions[id]&&positions[id]<v.duration)v.currentTime=positions[id]}
-  v.onpause=remember
+  v.onloadedmetadata=()=>{ready();if(positions[id]&&positions[id]<v.duration)v.currentTime=positions[id]}
+  v.onpause=()=>{remember();updateWatchClock()}
   v.onended=finished
-  v.onerror=()=>{window.tvTools?window.tvTools.retry(x):$('#alert').textContent='Video açılamadı. Lütfen tekrar dene.'}
+  v.onerror=fail
   slot.replaceWith(v);v.src=url;if(auto)v.play().catch(()=>{})
   ticker=setInterval(()=>{if(!v.paused)remember()},2500)
   return
  }
  function init(){
- if(!slot.isConnected)return
- player=new YT.Player(slot,{host:'https://www.youtube-nocookie.com',width:'100%',height:300,videoId:x.source.videoId,playerVars:{playsinline:1,autoplay:auto?1:0,start:positions[id]||0},events:{
+ if(!valid()||!slot.isConnected)return
+ player=new YT.Player(slot,{host:'https://www.youtube-nocookie.com',width:'100%',height:300,videoId:x.source.videoId,playerVars:{playsinline:1,fs:1,autoplay:auto?1:0,start:positions[id]||0},events:{
  onReady:e=>{
  if(currentId!==id||player!==e.target)return
+ ready()
  const frame=e.target.getIframe()
  if(x.n===0)frame.classList.add('tall')
  ticker=setInterval(()=>{if(player?.getPlayerState?.()===1)remember()},2500)
@@ -677,13 +779,19 @@ function film(id,play=false,guest=false,person=null,auto=play,queue=null){
  onError:fail,
  onStateChange:e=>{
  if(currentId!==id||player!==e.target)return
- if(e.data===2)remember()
+ if(e.data===1&&navigator.onLine){
+  $('#screen').classList.remove('watch-failed')
+  $('.watch-fallback')?.remove()
+  $('#alert').replaceChildren()
+  clearTimeout(loadTimer)
+ }
+ if(e.data===2){remember();updateWatchClock()}
  if(e.data===0)finished()
  }
  }})
  }
  if(window.YT?.Player)init()
- else{window.onYouTubeIframeAPIReady=init;if(!$('#api')){const s=document.createElement('script');s.id='api';s.onerror=()=>{s.remove();fail()};s.src='https://www.youtube.com/iframe_api';document.head.append(s)}}
+ else{window.onYouTubeIframeAPIReady=init;if($('#api')?.dataset.failed)$('#api').remove();if(!$('#api')){const s=document.createElement('script');s.id='api';s.onerror=()=>{s.remove();activeSlot?.apiFailed?.()};s.src='https://www.youtube.com/iframe_api';document.head.append(s)}}
 }
 $('.close').onclick=()=>modal.close()
 modal.onclose=()=>{if(modal.open)return;window.tvTools?.closed();stop();if(page===0||page===2){const y=scrollY;go(page);scrollTo(0,y)}article.innerHTML='';syncHero()}

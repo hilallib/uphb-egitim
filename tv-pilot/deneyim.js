@@ -197,15 +197,24 @@ window.tvTools=(()=>{
   if(!el)return
   el.replaceChildren()
   delete el.dataset.offline
-  if(currentId&&player&&player.getPlayerState?.()!==-1)return
-  if(currentId)film(currentId,false)
+  if(currentId&&player&&[1,2,3].includes(player.getPlayerState?.()))return
+  if(currentId)retry(reportTarget,'back')
  })
- function retry(x){
+ function retry(x,reason){
   const alert=$('#alert')
-  if(!alert)return
-  alert.toggleAttribute('data-offline',!navigator.onLine)
-  alert.innerHTML='<p>'+t(navigator.onLine?'Video yüklenemedi.':'İnternet bağlantısı yok. Bağlanınca tekrar dene.',navigator.onLine?'Video unavailable.':'Offline. Reconnect and try again.')+'</p>'+action('retry',t('Tekrar dene','Retry'))
-  alert.querySelector('button').onclick=()=>film(x.id,true)
+  if(!alert||x!==reportTarget)return
+  const offline=!navigator.onLine
+  const text=offline?t('Bağlantı kesildi. İnternet geldiğinde yeniden deneyebilirsin.','You are offline. Reconnect and try again.'):
+   reason==='back'?t('Bağlantı geri geldi. İzlemeye devam edebilirsin.','Back online. Resume when ready.'):
+   reason==='slow'?t('Video beklenenden uzun sürede yükleniyor.','Loading is taking longer than expected.'):
+   reason===100?t('Bu video kaldırılmış veya gizli olabilir.','This video may be private or removed.'):
+   [101,150,153].includes(reason)?t('Bu video uygulamada açılamadı. YouTube’da izlemeyi deneyebilirsin.','This video cannot play here. Try YouTube.'):
+   t('Video yüklenemedi. Lütfen tekrar dene.','Video unavailable. Please try again.')
+  alert.toggleAttribute('data-offline',offline)
+  const external=!offline&&reason!=='back'&&x.source.kind==='youtube'
+  alert.innerHTML='<p>'+text+'</p><div>'+action('retry',reason==='back'?t('Devam et','Resume'):t('Tekrar dene','Retry'))+
+   (external?'<a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v='+encodeURIComponent(x.source.videoId)+'&amp;t='+(Number(positions[x.id])||0)+'s">'+t('YouTube’da aç ↗','Open YouTube ↗')+'</a>':'')+'</div>'
+  alert.querySelector('button').onclick=()=>retryFilm()
  }
  function report(){
   sheet(t('Yerel deneme','Local preview'),t('İçeriği bildir','Report content'),`<p>${esc(reportTarget.title)}</p><form id="fx-report"><select required aria-label="Neden"><option value="">${t('Bildirimin nedeni','Choose a reason')}</option><option>${t('Uygunsuz içerik','Inappropriate content')}</option><option>${t('Telif hakkı','Copyright')}</option><option>${t('Yanıltıcı bilgi','Misleading information')}</option><option>${t('Diğer','Other')}</option></select><textarea maxlength="400" placeholder="${t('Açıklama (isteğe bağlı)','Optional details')}"></textarea><button class="fx-btn accent">${t('Bildirimi önizle','Preview report')}</button></form><p class="fx-note">${t('Bu denemede yazdıkların kaydedilmez veya gönderilmez.','Nothing is saved or sent.')}</p>`)
@@ -220,7 +229,9 @@ window.tvTools=(()=>{
    '<p>'+t('Örnek yönetmen · Deneme hesabı','Sample director · Demo account')+'</p>'+action('block',active?t('Engeli kaldır','Unblock'):t('Örnek hesabı engelle','Block demo account'))+'<p class="fx-note">'+t('Yalnızca bu deneme hesabını etkiler.','Only affects this demo account.')+'</p>':
    '<p>'+t('Engellenen hesap yok.','No blocked accounts.')+'</p>')
  }
- function filmActions(x,play){
+ let retryFilm
+ function filmActions(x,play,reopen){
+  retryFilm=reopen||(()=>film(x.id,true))
   reportTarget=x
   $('#fav').parentElement.insertAdjacentHTML('afterend','<div class="fx-inline">'+action('shareFilm',t('↗ Paylaş','↗ Share'))+action('report',t('İçeriği bildir · Deneme','Report content · Demo'))+'</div>')
  }
