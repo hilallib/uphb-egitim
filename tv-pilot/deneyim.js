@@ -165,7 +165,7 @@ window.tvTools=(()=>{
  function news(){
   const rows=entries()
   sheet('UP-HB TV',t('Bildirimler','Notifications'),prefs.news?
-   action('seen',t('Tümünü okundu işaretle','Mark all as read'))+rows.map(({x,key,label},i)=>`<button class="row fx-news ${prefs.seen.includes(key)?'':'fresh'}" data-news="${i}"><img src="${poster(x)}" alt=""><span><small>${label} · ${esc(names[x.n])}</small><b>${esc(x.title)}</b></span></button>`).join(''):
+   action('seen',t('Tümünü okundu işaretle','Mark all as read'))+rows.map(({x,key,label},i)=>`<button class="row fx-news ${prefs.seen.includes(key)?'':'fresh'}" data-news="${i}"><img src="${img(x)}" alt=""><span><small>${label} · ${esc(names[x.n])}</small><b>${esc(x.title)}</b></span></button>`).join(''):
    action('settings',t('Bildirimleri ayarlardan aç','Enable notifications in settings')))
   article.querySelectorAll('[data-news]').forEach(b=>b.onclick=()=>{const v=rows[b.dataset.news];prefs.seen=[...new Set([...prefs.seen,v.key])];persist();badge();film(v.x.id)})
  }
@@ -240,7 +240,7 @@ window.tvTools=(()=>{
   sharedPerson=c
   $('.cast-profile p').insertAdjacentHTML('afterend',action('sharePerson',t('↗ Karakteri paylaş','↗ Share character')))
  }
- const loadImage=src=>new Promise((ok,fail)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=fail;i.src=src})
+ const loadImage=src=>new Promise((ok,fail)=>{const i=new Image();if(src.startsWith(coverRoot))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=fail;i.src=src})
  async function share(item,isPerson){
   const title=isPerson?item.name:item.title
   const subtitle=isPerson?'UP-Verse':names[item.n]
@@ -269,7 +269,7 @@ window.tvTools=(()=>{
    try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')status(t('Afişi indirip bağlantıyı kopyalayabilirsin.','Save the poster and copy the link.'))}
   }
   try{
-   const [art,logo]=await Promise.all([loadImage(isPerson?item.src+'.jpg':poster(item)),loadImage('simgeler/marka.svg')])
+   const [art,logo]=await Promise.all([loadImage(isPerson?item.src+'.jpg':item.added?img(item):poster(item)).catch(()=>loadImage('simgeler/marka.svg')),loadImage('simgeler/marka.svg')])
    if(!canvas.isConnected)return
    const g=canvas.getContext('2d'),w=1080,h=1920
    const scale=Math.max(w/art.width,1420/art.height)

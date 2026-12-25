@@ -28,6 +28,7 @@ jobs:
         working-directory: data
         run: |
           git add -- bolumler.json
+          if compgen -G "kapaklar/*.jpg" >/dev/null; then git add -- kapaklar/*.jpg; fi
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'UP-HB TV yeni bölümler'
           git push origin HEAD:tv-katalog

@@ -12,6 +12,7 @@ const libraryId=id=>libraryIds.get(id)||id
 const updates=(()=>{
  const displayTitle=x=>{
   const title=x.title.replace(/\s*#shorts\b/gi,'').trim()
+  if(x.series==='Yazarın Masası')return title.replace(/\s*\|\s*Yazarın Masası\s*·\s*Bölüm\s*\d+$/u,'')||title
   const parts=title.split(/\s+\|\s+/)
   if(parts.length>1 && parts.at(-1).replace(/\s*#?\d+$/,'').trim()===x.series)parts.pop()
   return (parts.join(' | ')||x.title).slice(0,200)
@@ -29,7 +30,8 @@ const updates=(()=>{
    const n=Object.keys(catalog).indexOf(x.series)
    const published=Date.parse(x.published)
    const episode=x.title.match(/\|\s*Bilimin O Anı\s*#?(\d{1,3})\s*$/i)
-   const label=x.series==='Bilimin O Anı'&&Number(episode?.[1])?Number(episode[1])+'. Bölüm':'YouTube'
+   const desk=x.series==='Yazarın Masası'&&x.title.match(/·\s*Bölüm\s*(\d+)$/u)
+   const label=desk?desk[1]+'. Bölüm':x.series==='Bilimin O Anı'&&Number(episode?.[1])?Number(episode[1])+'. Bölüm':'YouTube'
    const item={n,id:x.id,title:displayTitle(x),published,bundled:list===window.initialReleases,
     tag:Number.isFinite(published)?label+' · '+new Date(published).toLocaleDateString('tr-TR'):'YouTube',desc:'',extra:false,clip:false,added:Date.parse(x.added)}
    if(Object.values(catalog).some(g=>g.some(y=>y.id===x.contentId)))continue

@@ -4,7 +4,12 @@ const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 // The public build prefixes leading underscores in filenames only.
 const mediaPrefix='v'
 const mediaName=x=>x.asset.startsWith('_')?mediaPrefix+x.asset:x.asset
-const img=x=>x.added&&!x.bundled?poster(x):'medya/'+mediaName(x)+'.jpg',clip=x=>'medya/'+mediaName(x)+'.mp4'
+const coverRoot='https://raw.githubusercontent.com/hilallib/uphbtv-pilot-egitim/tv-katalog/kapaklar/'
+document.addEventListener('error',e=>{
+ const el=e.target
+ if(el instanceof HTMLImageElement&&el.src.startsWith(coverRoot))el.src='simgeler/marka.svg'
+},true)
+const img=x=>x.added&&!x.bundled?coverRoot+x.asset+'.jpg':'medya/'+mediaName(x)+'.jpg',clip=x=>'medya/'+mediaName(x)+'.mp4'
 function read(k,d){try{return JSON.parse(localStorage.getItem('uphbtv-pilot-'+k))??d}catch{return d}}
 function save(k,d){try{localStorage.setItem('uphbtv-pilot-'+k,JSON.stringify(d));return true}catch{return false}}
 let saved=read('saved',[]),paused=matchMedia('(prefers-reduced-motion: reduce)').matches,page=0,index=0,timer,player,positions=read('positions',{}),ticker

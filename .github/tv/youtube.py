@@ -21,6 +21,21 @@ def entries(raw,playlist,series):
   published=datetime.fromisoformat(el.findtext('{*}published').replace('Z','+00:00'))
   if published>datetime.now(timezone.utc):continue
   yield dict(id=vid,title=title[:200],series=series,published=published.isoformat(),playlist=playlist)
+def covers(items,folder):
+ # A failed thumbnail must not prevent publication of the episode.
+ folder.mkdir(exist_ok=True)
+ for item in items:
+  vid=item['id']
+  if not re.fullmatch(r'[a-zA-Z0-9_-]{11}',vid):continue
+  dest=folder/(vid+'.jpg')
+  if dest.is_file():continue
+  try:
+   data=subprocess.check_output(['curl','-fsS','--max-time','10','--max-filesize','2000000',
+    'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg'])
+   if data.startswith(bytes.fromhex('ffd8ff')) and data.endswith(bytes.fromhex('ffd9')):
+    dest.write_bytes(data)
+   else:print('::warning::Invalid cover '+vid)
+  except subprocess.CalledProcessError:print('::warning::Cover unavailable '+vid)
 def sync(base,out,fixtures=None):
  data=json.loads(base.read_text().split('=',1)[1].rstrip(';\n'))
  if set(data)!=set(SOURCES):raise ValueError('Check series mapping')
@@ -44,6 +59,7 @@ def sync(base,out,fixtures=None):
  now=datetime.now(timezone.utc).isoformat()
  items.extend(dict(v,added=now,contentId="up-"+uuid.uuid4().hex) for v in sorted(fresh,key=lambda v:v['published']))
  out.write_text(json.dumps(items,ensure_ascii=False,indent=2)+'\n')
+ if not fixtures:covers(items,out.parent/'kapaklar')
  print('Added',len(fresh),'Total',len(items),'Failed feeds',len(failed))
  if failed:print('::warning::Unavailable playlists '+','.join(failed))
 if __name__=='__main__':
