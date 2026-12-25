@@ -4,7 +4,7 @@ function upLabel(name,color){
 }
 function submissionList(items){
  if(!items.length)return ''
- return `<section class="sc-review"><h2>Başvurularım</h2><p>Deneme alanı · Başvurular yalnızca bu cihazda kalır. Taslağı düzenlersen yeniden inceleme gerekir.</p>${items.map((d,i)=>`<div class="sc-entry">${studio.art(d)}<div><strong>${esc(d.title||'İsimsiz film')}</strong><small>${d.review?'Onay bekliyor · Deneme':'Özel taslak'}</small><button class="sc-action" onclick="studio.review(${i})">${d.review?'Geri çek':'Başvuruyu dene'} ↗</button></div></div>`).join('')}</section>`
+ return `<section class="sc-review"><h2>Başvurularım</h2><p>Deneme alanı · Başvurular yalnızca bu cihazda kalır. Taslağı düzenlersen yeniden inceleme gerekir.</p>${items.map((d,i)=>`<div class="sc-entry">${studio.art(d)}<div><strong>${esc(d.title||'İsimsiz film')}</strong><small>${studio.reviewLabel(d)}</small><button class="sc-action" onclick="studio.review(${i})">${d.review?'Durumu gör':'Başvuruyu dene'} ↗</button></div></div>`).join('')}</section>`
 }
 function awardShelf(drafts){
  const awards=[['İlk filmim',drafts.some(d=>d.title?.trim()&&d.author?.trim()),'İmzalı bir film taslağı kaydet'],['İlk gösterim',false,'Onaylı ilk yayın'],['Haftanın yönetmeni',false,'Editör seçimi'],['İzleyici favorisi',false,'Festival oylaması'],['Academy seçkisi',false,'Jüri seçimi']]

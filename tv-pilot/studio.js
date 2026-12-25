@@ -1,6 +1,50 @@
 const studio=(()=>{
- const key='studio-v1', fields=['title','author','url','genre','note']
+ const key='studio-v1', fields=['title','author','url','genre','note','duration','summary']
  const genres=['Kısa film','Animasyon','Belgesel','Dizi bölümü','Deneysel']
+ const stages=[['visual','Görsel tasarım','Karakterler ve mekânlar'],['motion','Canlandırma','Hareket ve kamera'],['finish','Kurgu ve ses','Montaj, altyazı ve ses']]
+ for(const [key] of stages)fields.push(key,key+'Note')
+ function durationOK(d){return !d.duration||(/^\d{1,3}:[0-5]\d$/.test(d.duration)&&/[1-9]/.test(d.duration))}
+ function info(d){
+  const rows=stages.filter(([key])=>d[key]?.trim()||d[key+'Note']?.trim())
+  return (d.summary?.trim()?'<p>'+esc(d.summary)+'</p>':'')+
+   (rows.length?`<details class="bs-credits"><summary>Yapım künyesi</summary><ol>${rows.map(([key,title])=>`<li><small>${title}</small><strong>${esc(d[key]||'')}</strong><p>${esc(d[key+'Note']||'')}</p></li>`).join('')}</ol></details>`:'')+
+   (d.note?.trim()?'<p><strong>Yönetmen notu</strong><br>'+esc(d.note)+'</p>':'')
+ }
+ function cropPoster(image,apply){
+  show(`<section class="st-crop"><h2>Afişi kadrajla</h2><p>Görseli sürükle veya ok tuşlarını kullan.</p>
+  <canvas width="600" height="800" tabindex="0" aria-label="Afiş kadrajı, yön tuşlarıyla kaydır"></canvas>
+  <label>Yakınlaştır<input type="range" min="1" max="3" value="1" step=".01"></label>
+  <div class="actions"><button class="pill" id="cropCancel">Vazgeç</button><button class="pill primary" id="cropSave">Afişi kullan</button></div></section>`)
+  const canvas=$('.st-crop canvas'),ctx=canvas.getContext('2d'),zoom=$('.st-crop input')
+  const scale=Math.max(600/image.naturalWidth,800/image.naturalHeight)
+  let x=0,y=0,drag
+  function draw(){
+   const w=image.naturalWidth*scale*zoom.value,h=image.naturalHeight*scale*zoom.value
+   x=Math.min((w-600)/2,Math.max((600-w)/2,x))
+   y=Math.min((h-800)/2,Math.max((800-h)/2,y))
+   ctx.fillStyle='#101324';ctx.fillRect(0,0,600,800)
+   ctx.drawImage(image,300-w/2+x,400-h/2+y,w,h)
+  }
+  zoom.oninput=draw
+  canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId)}
+  canvas.onlostpointercapture=()=>drag=null
+  canvas.onpointermove=e=>{
+   if(drag?.pointerId!==e.pointerId)return
+   const ratio=600/canvas.getBoundingClientRect().width
+   x+=(e.clientX-drag.clientX)*ratio;y+=(e.clientY-drag.clientY)*ratio
+   drag=e;draw()
+  }
+  canvas.onkeydown=e=>{
+   const delta={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]}[e.key]
+   if(delta){e.preventDefault();x+=delta[0];y+=delta[1];draw()}
+  }
+  $('#cropCancel').onclick=()=>modal.close()
+  $('#cropSave').onclick=()=>{apply(canvas.toDataURL('image/jpeg',.86));modal.close()}
+  draw()
+ }
+ function reviewLabel(d){
+  return ({pending:'İnceleniyor · Deneme',changes:'Düzeltme istendi · Deneme',approved:'Onaylandı · Deneme'})[d.review]||'Özel taslak'
+ }
  let editor=null
  function youtube(value){
   try{
@@ -44,10 +88,10 @@ const studio=(()=>{
   <h1><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span></h1>
   <p class=definition>Film kartını hazırla. Seçkide yalnızca onaylı filmler yer alır.</p>
   <div class="startfilm"><div><h2>${list.length?'Yeni bir hikâye':'İlk filmin'}</h2>
-  <p>Afişini seç, yönetmen notunu yaz ve film kartını önizle.</p>
+  <p>Afişini seç, yapım künyeni ekle ve film kartını önizle.</p>
   <button class="pill primary" id=newFilm>＋ Taslak oluştur</button></div>
   <img alt="" src="simgeler/kalp.svg"></div>
-  <p class=local>Başvurular yakında açılacak. Taslağın bu cihazda kalır, yönetime gönderilmez.</p><div class=bar><h2>Taslaklarım</h2><small>${list.length} film</small></div>
+  <p class=local>Deneme alanı · Taslaklar ve başvurular yalnızca bu cihazda kalır.</p><div class=bar><h2>Taslaklarım</h2><small>${list.length} film</small></div>
   <div id=drafts></div>${submissionList(list)}${festivalInvite()}
   <p class=local>Tarayıcı verilerini silersen taslakların da silinir. Film kartını cihazına indirebilirsin.</p></section>`
   $('#newFilm').onclick=()=>edit()
@@ -64,15 +108,26 @@ const studio=(()=>{
   const d=initial?{...initial}:{id:crypto.randomUUID?.()||String(Date.now()),genre:genres[0]}
   main.innerHTML=`<section class="studio"><button class=back>‹ &nbsp; Taslaklarım</button>
   <h2>${initial?'Filmi düzenle':'Film ekle'}</h2>
+  ${d.feedback?'<aside class="st-feedback"><strong>Örnek yönetici notu</strong><p>'+esc(d.feedback)+'</p></aside>':''}
   <form id=filmform novalidate>
+  <fieldset><legend>01　Film kartı</legend>
   <div class=posterline><div id=poster></div><div><label class="pill" for=photo>Afiş seç</label>
-  <input id=photo type=file accept="image/jpeg,image/png,image/webp"><small>JPG, PNG veya WebP</small>
+  <input id=photo type=file accept="image/jpeg,image/png,image/webp"><small>JPG, PNG veya WebP · 20 MB</small>
   <button type=button id=removePoster>Afişi kaldır</button></div></div>
   <label>Film adı<input name=title maxlength=100 placeholder="Filminin adı"></label>
   <label>Yönetmen imzası<input name=author maxlength=70 placeholder="Adın veya rumuzun"></label>
-  <label>Tür<select name=genre>${genres.map(g=>'<option>'+g+'</option>').join('')}</select></label>
+  <div class="st-pair"><label>Tür<select name=genre>${genres.map(g=>'<option>'+g+'</option>').join('')}</select></label>
+  <label>Süre <small>dk:sn</small><input name=duration maxlength=6 placeholder="03:25" aria-describedby="stTime"></label></div>
+  <small id="stTime" role="alert"></small>
+  <label>Kısa özet<textarea name=summary maxlength=400 rows=2 placeholder="Filminde ne oluyor?"></textarea></label>
   <label>YouTube bağlantısı<input name=url inputmode=url autocomplete=off spellcheck=false placeholder="https://youtu.be/…" aria-describedby=urlInfo></label>
   <small id=urlInfo aria-live=polite></small>
+  </fieldset>
+  <details class="st-tools"><summary>02　Yapım künyesi</summary>
+  <p class="local">Kullandığın uygulamaları ve her aşamada ne yaptığını yaz. Boş bıraktığın adımlar görünmez.</p>
+  ${stages.map(([key,title,hint])=>`<fieldset><legend>${title}</legend><label>Uygulama veya model<input name="${key}" maxlength="90" placeholder="Kullandığın araçlar"></label>
+  <label>Nasıl kullandın?<textarea name="${key}Note" rows="2" maxlength="300" placeholder="${hint}"></textarea></label></fieldset>`).join('')}
+  </details>
   <label>Yönetmen notu<textarea name=note rows=3 maxlength=700 placeholder="Bu filmi neden yaptın?"></textarea></label>
   <div class=actions><button class="pill primary" id=preview type=button>▷ Önizle</button>
   <button class=pill type=submit>Kaydet ve çık</button></div>
@@ -89,6 +144,13 @@ const studio=(()=>{
    $('#urlInfo').textContent=!d.url?'Video veya Shorts bağlantısı ekleyebilirsin.':ok?'✓ Bağlantı biçimi geçerli.':'YouTube video bağlantısını kontrol et.'
    el('url').setAttribute('aria-invalid',String(!!d.url&&!ok))
   }
+  function checkTime(){
+   const valid=durationOK(d)
+   el('duration').setAttribute('aria-invalid',String(!valid))
+   $('#stTime').textContent=valid?'':'Süreyi dakika ve saniye olarak yaz. Örneğin 03:25.'
+   return valid
+  }
+  el('duration').onblur=checkTime
   function commit(){
    clearTimeout(session.timer)
    if(session.busy||session!==editor)return false
@@ -106,6 +168,7 @@ const studio=(()=>{
    if(!fields.includes(e.target.name))return
    d[e.target.name]=e.target.value
    if(e.target.name==='url')paint()
+   if(e.target.name==='duration'&&el('duration').getAttribute('aria-invalid')==='true')checkTime()
    changed()
   }
   $('.back').onclick=home
@@ -118,15 +181,14 @@ const studio=(()=>{
    try{
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20000000)throw Error()
     const image=new Image();image.src=src;await image.decode()
-    const scale=Math.min(1,800/Math.max(image.width,image.height)),canvas=document.createElement('canvas')
-    canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
-    const context=canvas.getContext('2d')
-    context.drawImage(image,0,0,canvas.width,canvas.height)
-    d.poster=canvas.toDataURL('image/jpeg',.83);paint();changed()
+    if(session!==editor)return
+    cropPoster(image,poster=>{if(session===editor){d.poster=poster;paint();changed()}})
+    status.textContent=''
    }catch{status.textContent='Afiş açılamadı. 20 MB altında JPG, PNG veya WebP seç.'}
-   finally{URL.revokeObjectURL(src);session.busy=false}
+   finally{URL.revokeObjectURL(src);session.busy=false;if(session.dirty)session.timer=setTimeout(commit,450)}
   }
   $('#preview').onclick=()=>{
+   if(!checkTime()){el('duration').focus();return}
    for(const [name,msg] of [['title','Film adını yaz.'],['author','Yönetmen imzasını ekle.'],['url','Geçerli bir YouTube bağlantısı ekle.']]){
     if(name==='url'?!youtube(d.url):!d[name]?.trim()){
      if(session.dirty)commit()
@@ -135,8 +197,8 @@ const studio=(()=>{
    }
    if(!commit())return
    show(`<div class="filmPreview"><div class="eyebrow"><span class="up-word up-studios"><span class="up-prefix">UP-</span>Studios</span> · Taslak</div>
-    <div class="posterView">${art(d)}</div><small>${esc(d.genre)}</small>
-    <h2>${esc(d.title)}</h2><b>Yönetmen · ${esc(d.author)}</b><p>${esc(d.note||'')}</p>
+    <div class="posterView">${art(d)}</div><small>${esc(d.genre)}${d.duration?' · '+esc(d.duration):''}</small>
+    <h2>${esc(d.title)}</h2><b>Yönetmen · ${esc(d.author)}</b>${info(d)}
     <div class=actions><button id=downloadCard class="pill primary">Kartı indir · 9∶16</button><a class=pill target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${youtube(d.url)}">YouTube’da kontrol et ↗</a></div><small id=cardInfo role=status></small>
     <p class=local>Taslak bu tarayıcıda kayıtlı. İndirilen kartta yalnızca afiş, tür, film adı ve imzan yer alır.</p></div>`)
    $("#downloadCard").onclick=()=>downloadCard(d)
@@ -155,18 +217,48 @@ const studio=(()=>{
  }
  window.addEventListener('pagehide',()=>{if(editor?.dirty)editor.commit()})
  function review(index){
-  const list=drafts(),d=list[index]
+  const d=drafts()[index]
   if(!d)return
-  if(d.review)delete d.review
-  else{
-   if(!d.title?.trim()||!d.author?.trim()||!youtube(d.url)){alert('Film adı, yönetmen imzası ve geçerli bir YouTube bağlantısı ekle.');return}
-   d.review='pending'
+  const valid=d.title?.trim()&&d.author?.trim()&&youtube(d.url)&&durationOK(d)
+  function change(next,feedback=''){
+   const list=drafts(),current=list.find(v=>v.id===d.id)
+   if(!current||JSON.stringify(current)!==JSON.stringify(d)){
+    $('#stError').textContent='Taslak değişti. Kapatıp yeniden aç.';return
+   }
+   if(next)current.review=next
+   else delete current.review
+   if(feedback)current.feedback=feedback
+   else delete current.feedback
+   if(!store(list)){$('#stError').textContent='Kayıt için cihazında yer aç.';return}
+   modal.close()
+   if(page===3)home()
+   else sosyal.refresh()
   }
-  if(!store(list)){alert('Cihazda yer açılamadı.');return}
-  if(page===3)home()
-  else sosyal.refresh()
+  show(`<section class="st-review"><div class="eyebrow">Yerel deneme</div>
+   <h2>${esc(d.title||'İsimsiz film')}</h2>
+   <p>Bu deneme yalnızca bu cihazda kalır. Film yönetime gönderilmez, onay denemesi filmi yayımlamaz.</p>
+   <div class="st-status">${reviewLabel(d)}</div>
+   ${d.feedback?'<p><strong>Örnek yönetici notu</strong><br>'+esc(d.feedback)+'</p>':''}
+   ${!valid?'<p>Film adını, imzanı, süreyi ve YouTube bağlantısını kontrol et.</p>':
+    !d.review?'<button class="pill primary" id="stSend">Başvuruyu canlandır</button>':
+    d.review==='pending'?`<details class="st-sim"><summary>Yönetici yanıtını dene</summary>
+     <label>Örnek geri bildirim<textarea maxlength="500" rows="3" placeholder="Hangi değişiklik gerekiyor?"></textarea></label>
+     <button class="pill" id="stFix">Düzeltme iste</button><button class="pill" id="stApprove">Onayı dene</button></details>`:
+    d.review==='approved'?'<p>Gerçek yayında bu aşamadan sonra film seçkiye alınabilir.</p>':''}
+   ${!valid||d.review==='changes'?'<button class="pill primary" id="stEdit">Taslağı düzenle</button>':''}
+   ${d.review?'<button class="pill" id="stReset">Denemeyi sıfırla</button>':''}
+   <p id="stError" role="status"></p></section>`)
+  if($('#stSend'))$('#stSend').onclick=()=>change('pending')
+  if($('#stReset'))$('#stReset').onclick=()=>change(null)
+  if($('#stEdit'))$('#stEdit').onclick=()=>{modal.close();if(page!==3)go(3);edit(d)}
+  if($('#stApprove'))$('#stApprove').onclick=()=>change('approved')
+  if($('#stFix'))$('#stFix').onclick=()=>{
+   const note=$('.st-sim textarea')
+   if(!note.value.trim()){$('#stError').textContent='Düzeltme için kısa bir not yaz.';note.focus();return}
+   change('changes',note.value.trim())
+  }
  }
- return {home,leave,drafts,art,review}
+ return {home,leave,drafts,art,review,reviewLabel,info}
 })()
 
 // Yerel kart çıktısı. Bağlantı, video kimliği ve yönetmen notu görsele eklenmez.

@@ -61,7 +61,7 @@ const sosyal=(()=>{
     ${preview?'':'<div class=c-stats><button data-tab="takip">'+Number(state.follow)+' takip edilen</button><button data-followers>Takipçilerim ↗</button><span>'+state.likes.length+' beğeni</span></div>'}</div>
    </section>
    <div class="c-portfolio-title"><h2>Portfolyo</h2>${p&&!preview?'<button data-tab="preview">Önizle ↗</button>':''}</div>
-   ${chosen.length?chosen.map((d,i)=>`<button class="row c-draft" data-project="${i}">${studio.art(d)}<span><small>${esc(d.genre||'Film')} · ${d.review?'Onay bekliyor · Deneme':'Taslak'}</small><b>${esc(d.title||'İsimsiz film')}</b></span><em>↗</em></button>`).join(''):'<p>'+(preview?'Henüz bir film seçilmedi.':drafts.length?'Profili düzenlerken göstermek istediğin film taslaklarını seçebilirsin.':'İlk film kartını UP-Studios’ta hazırla.')+'</p>'}
+   ${chosen.length?chosen.map((d,i)=>`<button class="row c-draft" data-project="${i}">${studio.art(d)}<span><small>${esc(d.genre||'Film')} · ${studio.reviewLabel(d)}</small><b>${esc(d.title||'İsimsiz film')}</b></span><em>↗</em></button>`).join(''):'<p>'+(preview?'Henüz bir film seçilmedi.':drafts.length?'Profili düzenlerken göstermek istediğin film taslaklarını seçebilirsin.':'İlk film kartını UP-Studios’ta hazırla.')+'</p>'}
    ${preview?'':'<button class="c-studio-go" onclick="go(3)">UP-Studios · Film atölyesine git ↗</button>'}
    <p class="c-note">Bu seçki yalnızca senin ekranında görünür. Taslaklar yönetime gönderilmez. Katalogda yayın için yönetici onayı gerekir.</p>
    ${preview?'':submissionList(drafts)+awardShelf(drafts)}
@@ -71,7 +71,7 @@ const sosyal=(()=>{
   const drafts=studio.drafts()
   const d=state.profile.films.map(id=>drafts.find(v=>v.id===id)).filter(Boolean)[i]
   if(!d)return
-  show(`<div class="c-draft-detail">${studio.art(d)}<small>${esc(d.genre||'Film')} · ${d.review?"Onay bekliyor · Deneme":"Özel taslak"}</small><h2>${esc(d.title||'İsimsiz film')}</h2><b>${esc(d.author||state.profile.name)}</b><p>${esc(d.note||'')}</p></div>`)
+  show(`<div class="c-draft-detail">${studio.art(d)}<small>${esc(d.genre||'Film')} · ${studio.reviewLabel(d)}</small><h2>${esc(d.title||'İsimsiz film')}</h2><b>${esc(d.author||state.profile.name)}</b>${studio.info(d)}</div>`)
  }
  function render(){
   const tabs=[['kesfet','Keşfet'],['takip','Takip ettiklerim'],['ben','Profilim']]

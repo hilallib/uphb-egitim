@@ -383,6 +383,45 @@ article .film-back button{min-height:44px;text-align:left;color:#d2e6ff}
 .bs-credits strong{display:block;color:#fff5ea;font-size:17px;line-height:1.3;margin:3px 0}
 .bs-credits li p{font-size:14px;color:#e3dfe9;margin:5px 0 0;line-height:1.5}
 
+/* UP-Studios · öğrenci film kartı */
+#filmform fieldset{min-width:0;padding:0;border:0;margin:0}
+#filmform legend,.st-tools summary,.st-sim summary{font-weight:650;color:#8ed3ff;font-size:16px;padding:0}
+.st-tools,.st-feedback,.st-sim{border:1px solid #80c8ff45;border-radius:16px;padding:0 15px;background:#10192ad9;margin:10px 0 20px}
+.st-tools summary,.st-sim summary{cursor:pointer;min-height:48px;line-height:1.5;padding:13px 0}
+#filmform .st-tools legend{font-size:17px;margin-bottom:12px}
+#filmform .st-tools fieldset{border-top:1px solid #ffffff24;padding:10px 0}
+#filmform .st-pair{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px}
+.st-pair small{font-size:12px}
+#filmform input,#filmform textarea,.st-sim textarea{width:100%;max-width:100%;display:block;color:white;background:#10131f;border:1px solid #ffffff42;border-radius:12px;font:16px/1.45 system-ui;padding:12px;margin:6px 0 16px}
+#filmform #photo{width:1px;padding:0;margin:0}
+#filmform [aria-invalid=true]{border-color:#ff9baf}
+#stTime:not(:empty),#stError{display:block;color:#ffafbe;margin-bottom:14px}
+.st-feedback{padding:14px;color:#ffdaa5;overflow-wrap:anywhere}
+.st-feedback p{margin:6px 0 0}
+.st-crop canvas{width:min(100%,36svh,300px);display:block;margin:auto;border-radius:8px;cursor:move;touch-action:none;outline:1px solid #90ceff}
+.st-crop input{display:block;width:100%;accent-color:#67bcff;min-height:36px;padding:0;margin:0}
+.st-crop label{display:block;margin-top:12px;font-size:14px}
+.st-crop .actions{display:flex;gap:8px;flex-wrap:wrap}
+.st-crop .pill,.st-review .pill{font-size:14px;min-height:44px;padding:10px 15px}
+.st-review,.studio .project span,.bs-credits{overflow-wrap:anywhere;min-width:0}
+.st-review .pill{margin:6px 5px 10px 0}
+.st-review p,.st-crop p{color:#d0d4e6;font-size:15px}
+.st-status{font-weight:650;color:#84d1ff;margin:16px 0}
+.st-review .primary,.st-crop .primary{background:#82ceff;color:#0e1627}
+.studio .project img,.sc-entry img{flex-shrink:0;aspect-ratio:3/4;height:auto}
+#filmform{max-width:680px}
+dialog:has(.st-crop){max-height:96svh}
+.st-crop h2{margin:0 0 6px}
+.st-crop p{margin:0 0 12px}
+.st-crop .actions{margin:8px 0 0}
+.st-crop .pill{flex:1;padding-inline:6px;white-space:nowrap}
+@media(max-height:690px){
+ .st-crop canvas{width:min(100%,28svh)}
+ .st-crop label{margin-top:6px}
+ .st-crop p{font-size:13px}
+ dialog:has(.st-crop) article{padding-bottom:14px}
+}
+
 /* UP-HB TV — ana ekran çalışması */
 body:has(.hero){--a:#5bf6ea;--p:clamp(18px,5vw,108px)}
 body:has(.hero) header{padding-top:calc(15px + env(safe-area-inset-top));background:linear-gradient(#05040b99,transparent)}
